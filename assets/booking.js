@@ -2,7 +2,7 @@
    Today "Schedule an appointment" opens the contact form with details filled in.
    A self-booking calendar can replace NABooking.build later. Keep the same
    arguments: name, email, business, phone, industry, summary, source.
-   Never set consent — the contact form leaves that box unticked. */
+   Never set a consent parameter. Sending the contact form is consent. */
 (function (w) {
   'use strict';
   var LABELS = {

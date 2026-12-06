@@ -3,3 +3,4 @@ wrangler.toml
 .wrangler
 .git
 node_modules
+archive

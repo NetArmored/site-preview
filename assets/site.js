@@ -241,15 +241,13 @@ $$('form[data-contact-form], form[data-demo]').forEach(function(f){
     touched=fillNamed('phone', qp.get('phone'))||touched;
     touched=fillNamed('industry', qp.get('industry'))||touched;
     touched=fillNamed('challenges', qp.get('summary'), true)||touched;
-    if(touched){
-      var consentBox=f.querySelector('[name=consent]');
-      if(consentBox) consentBox.checked=false;
-      var note=d.createElement('p');
-      note.className='small muted';
-      note.style.marginTop='10px';
-      note.textContent='Details from your AI Opportunity Scan are filled in below. The consent box is left unticked.';
-      var anchor=f.querySelector('[data-source-view]');
-      if(anchor && anchor.parentNode && anchor.parentNode.parentNode) anchor.parentNode.parentNode.insertBefore(note, anchor.parentNode);
+    if((src && src.value==='scan-consultation') || qp.get('source')==='scan-consultation'){
+      var insights=d.getElementById('insights-field');
+      if(insights){
+        insights.hidden=true;
+        var marketing=insights.querySelector('[name=marketing]');
+        if(marketing) marketing.checked=false;
+      }
     }
   }
   f.addEventListener('submit',function(e){
@@ -267,6 +265,11 @@ $$('form[data-contact-form], form[data-demo]').forEach(function(f){
     var btn=$('button[type=submit]',f);
     if(btn) btn.disabled=true;
     var body=new FormData(f);
+    if(f.hasAttribute('data-contact-form')){
+      body.set('consent', 'on');
+      var insightsField=d.getElementById('insights-field');
+      if(insightsField && insightsField.hidden) body.delete('marketing');
+    }
     if(contactTurnstileToken) body.set('cf-turnstile-response', contactTurnstileToken);
     var action=f.hasAttribute('data-contact-form') ? siteRoot()+'api/contact' : (f.getAttribute('action')||'/api/contact');
     fetch(action,{method:'POST',body:body,credentials:'same-origin',headers:{'Accept':'application/json'}})
