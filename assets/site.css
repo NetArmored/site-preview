@@ -571,3 +571,30 @@ body.page-scan .mcta{display:none}
   .faq-sec .faq-item summary{padding:18px 0;gap:12px;min-height:56px;font-size:1.02rem}
   .faq-sec .faq-a{padding:0 28px 20px 0;font-size:16px;line-height:1.6}
 }
+
+/* Home: Why You Need Us film. Phone cut is portrait; everything wider stays 16:9. */
+.why-sec{padding-top:clamp(56px,8vw,96px)}
+.why-sec .sec-head{margin-bottom:36px}
+.why-sec .lead{margin-left:auto;margin-right:auto}
+.why-stage{position:relative;max-width:960px;margin:0 auto;border-radius:24px;overflow:hidden;background:#070d18;border:1px solid var(--line2);box-shadow:var(--shadow)}
+.why-stage video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#070d18}
+.why-end{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 22px;text-align:center;background:rgba(11,20,36,.9);overflow:auto}
+.why-end[hidden]{display:none!important}
+.why-end h3{margin:0;font-size:clamp(1.35rem,2.4vw,1.85rem);max-width:18em;text-wrap:balance}
+.why-count{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0}
+.why-count b{font:700 2.75rem/1 var(--fd);color:var(--teal)}
+.why-count span{color:var(--silver);font-size:.98rem}
+.why-meter{width:min(220px,70%);height:3px;border-radius:99px;background:rgba(200,213,228,.22);overflow:hidden}
+.why-meter i{display:block;height:100%;width:100%;background:var(--grad);transition:width 1s linear}
+.why-end .cta-row{justify-content:center}
+.why-end .btn{white-space:normal;text-align:center}
+.why-cancel{min-height:44px;padding:8px 16px;background:none;border:0;color:var(--muted);font:600 .92rem/1 var(--fb);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.why-cancel:hover{color:var(--white)}
+@media (max-width:760px){
+  .why-stage{max-width:min(100%,420px)}
+  .why-stage video{aspect-ratio:9/16}
+  .why-end{padding:22px 16px;gap:10px}
+  .why-end .cta-row{flex-direction:column;width:min(100%,280px)}
+  .why-end .btn{width:100%}
+  .why-count b{font-size:2.4rem}
+}
