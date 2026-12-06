@@ -21,15 +21,17 @@
     return String(url || '').split('/').pop().split('?')[0];
   }
 
-  function chosenSrc() {
-    return video.getAttribute(narrowQuery.matches ? 'data-src-sm' : 'data-src');
+  function chosen(attr) {
+    return video.getAttribute(narrowQuery.matches ? attr + '-sm' : attr);
   }
 
   function selectCut() {
-    if (played) return;
-    var next = chosenSrc();
-    if (!next) return;
-    if (fileName(video.currentSrc || video.src) === fileName(next)) return;
+    if (!video.paused || !end.hidden) return;
+    var poster = chosen('data-poster');
+    if (poster && fileName(video.poster) !== fileName(poster)) video.poster = poster;
+    var next = chosen('data-src');
+    if (!next || fileName(video.currentSrc || video.src) === fileName(next)) return;
+    errored = false;
     video.setAttribute('preload', 'metadata');
     video.src = next;
   }
