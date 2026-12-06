@@ -1,0 +1,14 @@
+Backup of the AI Opportunity Scan that was live on www.netarmored.com at commit 7290c0e (tag scan-v1-backup-2026-12-06).
+
+This folder is listed in .assetsignore, so Cloudflare Pages does not publish it.
+
+Restore the whole site to that commit:
+  git checkout scan-v1-backup-2026-12-06
+
+Restore only these files onto a later commit, then redeploy:
+  archive/scan-v1/scan-index.html  -> scan/index.html
+  archive/scan-v1/scan.js          -> assets/scan.js
+  archive/scan-v1/engine.js        -> functions/lib/engine.js
+  archive/scan-v1/emails.js        -> functions/lib/emails.js
+  archive/scan-v1/validate.js      -> functions/lib/validate.js
+  archive/scan-v1/appointment.js   -> functions/lib/appointment.js

@@ -24,19 +24,29 @@ var IND={
 var GEN_Q1={title:'How does your business make money?',help:'Pick every close fit. This tailors the examples and recommendations.',opts:[['products','Selling products','In-store, online, or both','retail'],['services','Delivering services by appointment or project','','professional'],['hospitality','Food, drinks and entertainment','Bars, restaurants, venues','hospitality'],['field','On-site / field services','Repairs, installs, maintenance','home'],['transport','Moving or delivering goods','','logistics'],['health','Healthcare-related services','Administrative side only','healthcare'],['other','Something else','','general']]};
 
 /* ---------------- Question sets ---------------- */
+var WFQ={id:'workflow',title:'How does work move through your business today?',help:'Select all that apply.',type:'multi',opts:[['copypaste','We copy and paste or retype between apps',''],['approve','Someone approves before anything goes to customers',''],['handoff','Tricky customer issues have to go to a person',''],['drafts','We\u2019ve tried AI tools that only write drafts',''],['data','We worry about where our customer data goes','']],text:'Anything else about it? (optional)'};
+var WFMAP={copypaste:{f:['admin'],ts:['entry']},approve:{f:['approve']},handoff:{f:['response','handoff']},drafts:{f:['admin','drafts']},data:{f:['security']}};
+var WFREP={
+ copypaste:{say:'You said retyping between apps slows you down.',txt:'Our agents connect to your POS, scheduling, CRM and accounting, so nobody retypes the same thing twice.',faq:2},
+ approve:{say:'You said approvals matter.',txt:'Our agents wait for your OK before anything sends, spends, or changes.',faq:5},
+ handoff:{say:'You said tricky customer issues need a person.',txt:'When something is unusual or a customer is upset, the agent hands it to a person with the full back-story.',faq:4},
+ drafts:{say:'You said AI tools that only write drafts fall short.',txt:'Our agents finish the task inside your tools, not just write a draft and leave the rest to you.',faq:3},
+ data:{say:'You said you worry where your customer data goes.',txt:'Your business data is never used to train public AI models. We only use AI providers whose business terms exclude training on customer data.',faq:7}
+};
 var GQ=[
  null, // Q1 set per industry
- {id:'frustration',title:'What\u2019s your biggest business frustration right now?',help:'Select all that apply \u2014 choose every one that costs you sleep.',type:'multi',opts:[['staff','Staffing and workload','Not enough hands, or the wrong work on them'],['admin','Administrative workload','Paperwork, data entry, back-office'],['cost','Operating costs','Margins feel squeezed'],['acquire','Winning new customers',''],['response','Slow responses to customers','Leads and requests wait too long'],['visibility','Reporting and visibility','Hard to see what\u2019s really working'],['growth','Growing without chaos','What works now won\u2019t scale'],['security','Technology or security worries','']],text:'Anything else about it? (optional)'},
+ WFQ,
  {id:'timesinks',title:'Where does your team spend the most unnecessary time?',help:'Select all that apply.',type:'multi',opts:[['entry','Typing the same data into multiple places',''],['sched','Scheduling and rescheduling',''],['comms','Answering routine customer questions',''],['report','Building reports and spreadsheets',''],['coord','Chasing updates and handoffs',''],['docs','Handling documents, forms and intake',''],['inventory','Inventory, ordering and supplies',''],['invoice','Invoicing and payment follow-up','']]},
  {id:'tech',title:'What technology currently supports your business?',help:'Select all that apply \u2014 categories only, no product names or logins needed.',type:'multi',opts:[['sheets','Spreadsheets or paper',''],['email','Email and shared calendars',''],['acct','Accounting software',''],['pos','Point-of-sale (POS)',''],['crm','CRM or customer database',''],['schedsw','Scheduling or booking software',''],['industry','Industry-specific software',''],['cloud','Cloud file storage',''],['network','Our own servers or managed network',''],['limited','Very little \u2014 we\u2019re starting from scratch','']],exclusive:'limited'},
- {id:'outcome',title:'What result would make the biggest difference?',help:'Select all that apply \u2014 every outcome that matters.',type:'multi',opts:[['time','Give my team time back',''],['response','Respond to customers faster',''],['revenue','Win more business',''],['visibility','See clearly what\u2019s working',''],['cost','Reduce operating costs',''],['scale','Grow without adding chaos','']],readiness:true}
+ {id:'outcome',title:'What result would make the biggest difference?',help:'Select all that apply \u2014 every outcome that matters.',type:'multi',opts:[['time','Give my team time back',''],['response','Respond to customers faster',''],['revenue','Win more business',''],['visibility','See clearly what\u2019s working',''],['cost','Reduce operating costs',''],['scale','Grow without adding chaos','']],readiness:true,one:true}
 ];
 var HQ=[
  {id:'q1',title:'What generates the most revenue for your establishment?',help:'Select all that apply.',type:'multi',opts:[['gaming','Gaming',''],['food','Food and restaurant sales',''],['bev','Alcohol and beverage sales',''],['combo','Combination of food, beverages and gaming',''],['unsure','Not sure yet','']],extra:[['estname','Establishment name','optional'],['revdetail','Additional revenue details','optional']]},
  {id:'promo',title:'How do you currently promote events and attract returning customers?',help:'Select all that apply.',type:'multi',opts:[['social','Social media posts',''],['specials','Food and drink specials',''],['music','Live music and entertainment',''],['messaging','Customer text or email messaging',''],['calendar','An events calendar',''],['loyalty','Loyalty or player programs',''],['wom','Mostly word of mouth','']]},
  {id:'ops',title:'What are the biggest operational problems?',help:'Select all that apply.',type:'multi',opts:[['inventory','Inventory and ordering',''],['waste','Food waste',''],['staffing','Staffing',''],['scheduling','Scheduling',''],['marketing','Marketing takes too much time',''],['reporting','Reporting',''],['slow','Slow nights',''],['admin','Manual administration','']]},
  {id:'systems',title:'Which systems do you use?',help:'Categories only. Never enter logins, player data or gaming-system details here.',type:'multi',opts:[['pos','POS',''],['acct','Accounting',''],['inventorysw','Inventory',''],['schedsw','Staff scheduling',''],['marketingsw','Marketing / email / text tools',''],['gamingvendor','Gaming provider relationship',''],['sheets','Spreadsheets or paper',''],['limited','Not sure / very little','']],exclusive:'limited'},
- {id:'improve',title:'What improvement matters most?',help:'Select all that apply, then tell us where you are on investing.',type:'multi',opts:[['traffic','More customer traffic',''],['fnb','Food and beverage profitability',''],['event','Event profitability',''],['efficiency','Operational efficiency',''],['repeat','More repeat visits',''],['visibility','Management visibility','']],readiness:true}
+ WFQ,
+ {id:'improve',title:'What improvement matters most?',help:'Select all that apply, then tell us where you are on investing.',type:'multi',opts:[['traffic','More customer traffic',''],['fnb','Food and beverage profitability',''],['event','Event profitability',''],['efficiency','Operational efficiency',''],['repeat','More repeat visits',''],['visibility','Management visibility','']],readiness:true,one:true}
 ];
 var READY=[['explore','Just exploring what\u2019s possible'],['pilot','Ready for a focused pilot project'],['broad','Ready for a broader transformation'],['foundation','We need the technology foundation first']];
 
@@ -51,7 +61,7 @@ var FU={
 
 /* ---------------- Opportunity catalog ---------------- */
 var OPP=[
- {id:'q_comms',tier:'quick',t:'AI-assisted customer response',b:'Draft accurate first responses to routine questions and requests from your approved information, with staff reviewing anything unusual before it is sent.',imp:3,eff:2,needs:['email','crm','marketingsw'],tr:{f:['response','acquire'],ts:['comms'],o:['response','revenue','traffic']}},
+ {id:'q_comms',tier:'quick',t:'AI-assisted customer response',b:'Draft accurate first responses to routine questions and requests from your approved information, with staff reviewing anything unusual before it is sent.',imp:3,eff:2,needs:['email','crm','marketingsw'],tr:{f:['response','acquire','handoff'],ts:['comms'],o:['response','revenue','traffic']}},
  {id:'q_mkt',tier:'quick',t:'Coordinated promotions assistant',b:'Prepare consistent promotions across channels from one brief, with management approval before anything is published.',imp:3,eff:2,needs:['marketingsw','email'],tr:{f:['acquire'],ts:['marketing'],o:['revenue','traffic','repeat','event']}},
  {id:'q_docs',tier:'quick',t:'Document and intake automation',b:'Capture information from forms, emails and documents once, check it, and route it to the right place automatically.',imp:3,eff:2,needs:['email','cloud'],tr:{f:['admin'],ts:['docs','entry'],o:['time']}},
  {id:'q_report',tier:'quick',t:'Automated weekly management report',b:'A plain-English weekly summary assembled from the data you already have, so decisions don\u2019t wait on someone building spreadsheets.',imp:3,eff:2,needs:['acct','pos','sheets'],tr:{f:['visibility'],ts:['report','reporting'],o:['visibility']}},
@@ -64,7 +74,7 @@ var OPP=[
  {id:'i_dispatch',tier:'integ',t:'Dispatch and scheduling integration',b:'Connect job requests, schedules and field updates so the office and crews work from the same live picture.',imp:4,eff:3,needs:['schedsw','industry','crm'],tr:{f:['staff','growth'],ts:['sched','coord'],o:['time','scale']},ind:['logistics','home']},
  {id:'l_ops',tier:'long',t:'Integrated intelligent operations platform',b:'A connected platform for forecasting, scheduling, customer engagement and reporting that grows with the business.',imp:5,eff:5,needs:['pos','acct','crm','industry'],tr:{f:['growth','visibility'],o:['scale','visibility','fnb','event']}},
  {id:'l_forecast',tier:'long',t:'Demand forecasting and resource planning',b:'Use your own history to anticipate busy and slow periods, then plan staffing, purchasing and promotions around them.',imp:5,eff:4,needs:['pos','schedsw','inventorysw','acct'],tr:{f:['staff','cost'],ts:['inventory','sched','scheduling','slow','waste'],o:['cost','efficiency','traffic']}},
- {id:'l_agents',tier:'long',t:'Coordinated AI agents with approval boundaries',b:'Specialized assistants that handle multi-step routine work across systems, operating within defined limits and escalating to people for approval.',imp:5,eff:5,needs:['crm','acct','cloud','industry'],tr:{f:['admin','growth','staff'],ts:['coord','entry'],o:['scale','time']}},
+ {id:'l_agents',tier:'long',t:'Coordinated AI agents with approval boundaries',b:'Specialized assistants that handle multi-step routine work across systems, operating within defined limits and escalating to people for approval.',imp:5,eff:5,needs:['crm','acct','cloud','industry'],tr:{f:['admin','growth','staff','approve','drafts'],ts:['coord','entry'],o:['scale','time']}},
  {id:'l_found',tier:'long',t:'Secure technology foundation roadmap',b:'A staged plan for connectivity, identity, data organization and security so later automation and AI have something solid to build on.',imp:4,eff:3,needs:[],tr:{f:['security','growth'],o:['scale']},foundation:true}
 ];
 var OV={
@@ -114,12 +124,13 @@ function tags(){
     if(has(imps,'efficiency')) t.f.push('staff');
     if(any(imps,['fnb','event'])) t.f.push('visibility');
   } else {
-    t.f=(a.frustration||[]).slice();
+    t.f=[];
     t.ts=(a.timesinks||[]).slice();
     t.tech=(a.tech||[]).slice();
     var outs=a.outcome||[]; outs=Array.isArray(outs)?outs:[outs];
     outs.forEach(function(o){ if(o) t.o.push(o); });
   }
+  (a.workflow||[]).forEach(function(w){ var m=WFMAP[w]; if(m){ t.f=t.f.concat(m.f||[]); t.ts=t.ts.concat(m.ts||[]); } });
   return t;
 }
 
@@ -136,9 +147,15 @@ function score(op, t, ind){
     if(hasNeed) s+=1; else s-=1;
   }
   if(op.foundation && has(f,'security')) s+=2;
-  // boost if starred answer matches a trigger
-  var star=S.a.frustration_star || S.a.timesinks_star || S.a.outcome_star || S.a.ops_star || S.a.improve_star;
-  if(star && ((op.tr.f||[]).indexOf(star)>-1 || (op.tr.ts||[]).indexOf(star)>-1 || (op.tr.o||[]).indexOf(star)>-1)) s+=4;
+  var stars=[];
+  ['workflow','timesinks','outcome','ops','improve'].forEach(function(k){
+    var v=S.a[k+'_star'];
+    if(!v) return;
+    if(k==='workflow'){ var m=WFMAP[v]; if(m) stars=stars.concat(m.f||[],m.ts||[]); }
+    else stars.push(v);
+  });
+  var hit=stars.some(function(v){ return (op.tr.f||[]).indexOf(v)>-1 || (op.tr.ts||[]).indexOf(v)>-1 || (op.tr.o||[]).indexOf(v)>-1; });
+  if(hit) s+=4;
   return s;
 }
 function pick(){
@@ -202,20 +219,27 @@ function render(){
   first=false;
 }
 function renderTrack(){
+  if(lblEl) lblEl.textContent='Choose your scan';
+  if(progEl) progEl.style.width='0%';
   var keys=['hospitality','restaurant','retail','professional','logistics','home','healthcare','general'];
   var desc={hospitality:'Bars, restaurants, venues with or without gaming',restaurant:'Restaurants and bars (no gaming focus)',retail:'Stores, convenience, specialty retail',professional:'Agencies, firms, consultants',logistics:'Delivery, freight, transportation',home:'Contractors, home services, field ops',healthcare:'Practices and healthcare admin (non-clinical)',general:'Other small businesses'};
-  getBody().innerHTML='<div class="qwrap"><p class="qnum">Before we begin</p><h2 class="qtitle">Which scan fits your business?</h2><p class="qhelp">Every scan uses the same five-question structure, with examples and recommendations adapted to the industry.</p><div class="track-pick" role="radiogroup" aria-label="Scan type">'+keys.map(function(k){return '<label class="ans"><input type="radio" name="track" value="'+k+'"'+(S.ind===k?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(IND[k].name)+(k==='hospitality'?' \u2605':'')+'</b><span class="d">'+esc(desc[k])+'</span></span></label>';}).join('')+'</div><p class="err" id="err-track" role="alert">Please choose a scan to continue.</p><div class="scan-nav"><span></span><button type="button" class="btn btn-p" data-act="begin">Begin scan <span class="arr" aria-hidden="true">\u2192</span></button></div></div>';
+  getBody().innerHTML='<div class="qwrap"><p class="qnum">Before we begin</p><h2 class="qtitle">Which scan fits your business?</h2><p class="qhelp">Every scan is five short questions (six for hospitality), with examples and recommendations adapted to the industry.</p><div class="track-pick" role="radiogroup" aria-label="Scan type">'+keys.map(function(k){return '<label class="ans"><input type="radio" name="track" value="'+k+'"'+(S.ind===k?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(IND[k].name)+(k==='hospitality'?' \u2605':'')+'</b><span class="d">'+esc(desc[k])+'</span></span></label>';}).join('')+'</div><p class="err" id="err-track" role="alert">Please choose a scan to continue.</p><div class="scan-nav"><span></span><button type="button" class="btn btn-p" data-act="begin">Begin scan <span class="arr" aria-hidden="true">\u2192</span></button></div></div>';
   getBody().querySelector('[data-act=begin]').addEventListener('click',function(){ var c=getBody().querySelector('input[name=track]:checked'); if(!c){ var e=document.getElementById('err-track'); e.classList.add('on'); getBody().querySelector('input[name=track]').focus(); return;} if(c.value!==S.ind){ S.a={}; S.fu=null; S.fuA=null; S.lead={name:'',email:'',phone:'',business:'',consent:false}; S.mail=null; } S.ind=c.value; S.step=0; S.dir=1; render(); });
 }
 function renderQ(){
-  var qs=questions(), q=qs[S.step], total=5, n=S.step+1;
+  var qs=questions(), q=qs[S.step], total=qs.length, n=S.step+1;
   if(lblEl) lblEl.textContent=(S.ind==='hospitality'?'Hospitality scan':IND[S.ind].name+' scan')+' \u00b7 '+n+' of '+total; setTop(S.step,total);
   var cur=S.a[q.id], multi=q.type==='multi';
-  if(multi && q.help && q.help.indexOf('star')===-1) q.help = (q.help||'') + ' Select all that apply, then star \u2605 the most important one.';
-  var h='<div class="qwrap'+(S.dir<0?' back':'')+'"><p class="qnum">'+(S.ind==='hospitality'?'Discovery \u2014 ':'')+'Question '+n+' of '+total+'</p><h2 class="qtitle" id="qt">'+esc(q.title)+'</h2><p class="qhelp">'+esc(q.help&&q.help.indexOf('Discovery')===0?'Pick the closest fit.':q.help||'')+'</p>';
+  var helpTxt=q.help||'';
+  if(multi && helpTxt.indexOf('star')===-1 && helpTxt.indexOf('Discovery')!==0){
+    if(q.one) helpTxt+=' Then pick the ONE that matters most below.';
+    else helpTxt+=(/Select all that apply/.test(helpTxt)?' Then star \u2605 the most important one.':' Select all that apply, then star \u2605 the most important one.');
+  }
+  var h='<div class="qwrap'+(S.dir<0?' back':'')+'"><p class="qnum">'+(S.ind==='hospitality'?'Discovery \u2014 ':'')+'Question '+n+' of '+total+'</p><h2 class="qtitle" id="qt">'+esc(q.title)+'</h2><p class="qhelp">'+esc(helpTxt.indexOf('Discovery')===0?'Pick the closest fit.':helpTxt)+'</p>';
   h+='<div class="answers" role="'+(multi?'group':'radiogroup')+'" aria-labelledby="qt">';
-  q.opts.forEach(function(o){ var on=multi?has(cur||[],o[0]):cur===o[0]; var starred=multi && S.a[q.id+'_star']===o[0]; h+='<label class="ans'+(multi?' multi':'')+'"><input type="'+(multi?'checkbox':'radio')+'" name="q" value="'+o[0]+'"'+(on?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(o[1])+'</b>'+(o[2]?'<span class="d">'+esc(o[2])+'</span>':'')+'</span>'+(multi?'<button type="button" class="star-btn'+(starred?' on':'')+'" data-val="'+o[0]+'" aria-label="Mark as most important" '+(on?'':'disabled')+'>\u2605</button>':'')+'</label>'; });
+  q.opts.forEach(function(o){ var on=multi?has(cur||[],o[0]):cur===o[0]; var starred=multi && S.a[q.id+'_star']===o[0]; h+='<label class="ans'+(multi?' multi':'')+'"><input type="'+(multi?'checkbox':'radio')+'" name="q" value="'+o[0]+'"'+(on?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(o[1])+'</b>'+(o[2]?'<span class="d">'+esc(o[2])+'</span>':'')+'</span>'+(multi&&!q.one?'<button type="button" class="star-btn'+(starred?' on':'')+'" data-val="'+o[0]+'" aria-label="Mark as most important" '+(on?'':'disabled')+'>\u2605</button>':'')+'</label>'; });
   h+='</div><p class="err" id="err-q" role="alert">'+(multi?'Select at least one option.':'Please choose an option.')+'</p>';
+  if(q.one){ h+='<div class="field one-pick" id="one-wrap"><span class="flabel" id="one-l">Which ONE matters most?</span><p class="one-help">This becomes your success measure. We would agree it up front and check it with you at 30\u201360 days.</p><div class="answers" id="one-list" role="radiogroup" aria-labelledby="one-l"></div><p class="err" id="err-one" role="alert">Please pick the one that matters most.</p></div>'; }
   if(q.readiness){ h+='<div class="field"><span class="flabel" id="rl">Where are you on investing in improvements?</span><div class="answers" role="radiogroup" aria-labelledby="rl">'+READY.map(function(r){return '<label class="ans"><input type="radio" name="ready" value="'+r[0]+'"'+(S.a.ready===r[0]?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(r[1])+'</b></span></label>';}).join('')+'</div><p class="err" id="err-r" role="alert">Please choose where you are on investing.</p></div>'; }
   (q.extra||[]).forEach(function(x){ h+='<div class="field"><label for="x-'+x[0]+'">'+esc(x[1])+'<span class="opt-l">'+esc(x[2])+'</span></label><input type="text" id="x-'+x[0]+'" maxlength="120" autocomplete="off" value="'+esc(S.a[x[0]]||'')+'"></div>'; });
   if(q.text){ h+='<div class="field"><label for="x-text">'+esc(q.text)+'</label><textarea id="x-text" maxlength="500">'+esc(S.a[q.id+'_text']||'')+'</textarea></div>'; }
@@ -249,6 +273,20 @@ function renderQ(){
     });
     syncStars();
   }
+  if(q.one){
+    var oneList=document.getElementById('one-list');
+    var syncOne=function(){
+      var checked=[].slice.call(getBody().querySelectorAll('input[name=q]:checked')).map(function(i){return i.value;});
+      var cur1=S.a[q.id+'_one'];
+      if(checked.indexOf(cur1)===-1) cur1=(checked.length===1?checked[0]:null);
+      S.a[q.id+'_one']=cur1;
+      if(!checked.length){ oneList.innerHTML='<p class="one-empty">Choose your outcomes above first.</p>'; return; }
+      oneList.innerHTML=q.opts.filter(function(o){return checked.indexOf(o[0])>-1;}).map(function(o){ return '<label class="ans"><input type="radio" name="one" value="'+o[0]+'"'+(cur1===o[0]?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(o[1])+'</b></span></label>'; }).join('');
+      oneList.querySelectorAll('input[name=one]').forEach(function(r){ r.addEventListener('change',function(){ S.a[q.id+'_one']=r.value; var e=document.getElementById('err-one'); if(e) e.classList.remove('on'); }); });
+    };
+    getBody().querySelectorAll('input[name=q]').forEach(function(i){ i.addEventListener('change',syncOne); });
+    syncOne();
+  }
   if(q.exclusive){ getBody().querySelectorAll('input[name=q]').forEach(function(i){ i.addEventListener('change',function(){ if(!i.checked) return; getBody().querySelectorAll('input[name=q]').forEach(function(j){ if(i.value===q.exclusive && j!==i) j.checked=false; if(i.value!==q.exclusive && j.value===q.exclusive) j.checked=false; }); }); }); }
   if(!multi && !q.readiness && !q.extra && !q.text){ getBody().querySelectorAll('input[name=q]').forEach(function(i){ i.addEventListener('change',function(){ setTimeout(next, RM?0:240); }); }); }
   getBody().querySelector('[data-act=back]').addEventListener('click',function(){ save(q); S.dir=-1; if(S.step===0){ S.step=-1; } else S.step--; render(); });
@@ -263,19 +301,21 @@ function save(q,validate){
     S.a[q.id+'_star']=starBtn ? starBtn.dataset.val : (S.a[q.id+'_star']||null);
     if(S.a[q.id+'_star'] && ins.indexOf(S.a[q.id+'_star'])===-1) S.a[q.id+'_star']=null;
   }
+  if(q.one){ var op1=getBody().querySelector('input[name=one]:checked'); S.a[q.id+'_one']=op1?op1.value:null; S.a[q.id+'_star']=S.a[q.id+'_one']; }
   (q.extra||[]).forEach(function(x){ var el=document.getElementById('x-'+x[0]); if(el) S.a[x[0]]=el.value.trim().slice(0,120); });
   var tx=document.getElementById('x-text'); if(tx) S.a[q.id+'_text']=tx.value.trim().slice(0,500);
   var r=getBody().querySelector('input[name=ready]:checked'); if(q.readiness) S.a.ready=r?r.value:S.a.ready;
   if(!validate) return true;
   var ok=true, e=document.getElementById('err-q');
   if(!ins.length){ e.classList.add('on'); getBody().querySelector('input[name=q]').focus(); ok=false; } else e.classList.remove('on');
+  if(ok && q.one && !S.a[q.id+'_one']){ var eo=document.getElementById('err-one'); if(eo) eo.classList.add('on'); var f1=getBody().querySelector('input[name=one]'); if(f1) f1.focus(); ok=false; }
   if(ok && q.readiness && !r){ var er=document.getElementById('err-r'); er.classList.add('on'); getBody().querySelector('input[name=ready]').focus(); ok=false; }
   return ok;
 }
 function renderFU(){
   var f=FU[S.fu]; if(lblEl) lblEl.textContent='One clarifying question'; if(progEl) progEl.style.width='100%';
   getBody().innerHTML='<div class="qwrap"><div class="followup" style="margin-top:0"><span class="tag">'+esc(f.tag)+'</span><h2 class="qtitle" id="fq">'+esc(f.title)+'</h2><p class="qhelp" style="margin-bottom:16px">Optional \u2014 it sharpens your snapshot. We only ask the single question most likely to change the recommendation.</p><div class="answers" role="radiogroup" aria-labelledby="fq">'+f.opts.map(function(o){return '<label class="ans"><input type="radio" name="fu" value="'+o[0]+'"'+(S.fuA===o[0]?' checked':'')+'><span class="box" aria-hidden="true"></span><span><b>'+esc(o[1])+'</b></span></label>';}).join('')+'</div></div><div class="scan-nav"><button type="button" class="btn btn-g" data-act="back"><span aria-hidden="true">\u2190</span> Back</button><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-g" data-act="skip">Skip</button><button type="button" class="btn btn-p" data-act="go">Continue <span class="arr" aria-hidden="true">\u2192</span></button></span></div></div>';
-  getBody().querySelector('[data-act=back]').addEventListener('click',function(){ S.dir=-1; S.step=4; render(); });
+  getBody().querySelector('[data-act=back]').addEventListener('click',function(){ S.dir=-1; S.step=questions().length-1; render(); });
   getBody().querySelector('[data-act=skip]').addEventListener('click',function(){ S.fuA=null; goConsent(); });
   getBody().querySelector('[data-act=go]').addEventListener('click',function(){ var c=getBody().querySelector('input[name=fu]:checked'); S.fuA=c?c.value:null; goConsent(); });
 }
@@ -296,8 +336,6 @@ function readLead(){
   S.lead.email=v('scan-email',120);
   S.lead.phone=v('scan-phone',40);
   S.lead.business=v('scan-biz',120);
-  var box=document.getElementById('scan-consent-box');
-  S.lead.consent=!!(box && box.checked);
 }
 function renderConsent(){
   if(lblEl) lblEl.textContent=((IND[S.ind]||{}).name||'Scan')+' · your report';
@@ -305,14 +343,13 @@ function renderConsent(){
   var lead=S.lead||{name:'',email:'',phone:'',business:'',consent:false};
   if(!lead.business){ var fromScan=(S.a&&(S.a.bizname||S.a.estname))||''; if(fromScan) lead.business=fromScan; }
   var h='<div class="qwrap"><p class="qnum">Before your snapshot</p><h2 class="qtitle">Email the report, or just look?</h2>';
-  h+='<p class="qhelp">Your results show next either way. If you agree, we email the report to you and to NetArmored. Phone and business name are optional.</p>';
+  h+='<p class="qhelp">Your results show next either way. Enter your name and email and we’ll send the report to you and a copy to NetArmored. Phone and business name are optional.</p>';
   h+='<form id="scan-consent" novalidate>';
   h+='<p class="hp" aria-hidden="true"><label>Company website<input id="scan-hp" name="company_website" type="text" tabindex="-1" autocomplete="off" value=""></label></p>';
   h+='<div class="frow"><div class="field"><label for="scan-name">Your name *</label><input id="scan-name" name="name" type="text" autocomplete="name" maxlength="80" value="'+esc(lead.name)+'"><p class="err" id="err-name" role="alert">Please enter your name.</p></div>';
-  h+='<div class="field"><label for="scan-email">Email *</label><input id="scan-email" name="email" type="email" autocomplete="email" maxlength="120" value="'+esc(lead.email)+'"><p class="err" id="err-email" role="alert">Please enter a valid email address.</p></div></div>';
+  h+='<div class="field"><label for="scan-email">Email *</label><input id="scan-email" name="email" type="email" autocomplete="email" maxlength="120" value="'+esc(lead.email)+'"><p class="err" id="err-email" role="alert">Please enter a valid email address.</p><p class="email-note">We\u2019ll email your report and may follow up about it. <a href="../privacy/">See our Privacy Notice.</a></p></div></div>';
   h+='<div class="frow"><div class="field"><label for="scan-phone">Phone<span class="opt-l">optional</span></label><input id="scan-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" value="'+esc(lead.phone)+'"><p class="err" id="err-phone" role="alert">Use digits, spaces, and + ( ) . - only.</p></div>';
   h+='<div class="field"><label for="scan-biz">Business name<span class="opt-l">optional</span></label><input id="scan-biz" name="business" type="text" autocomplete="organization" maxlength="120" value="'+esc(lead.business)+'"></div></div>';
-  h+='<div class="field"><label class="ck"><input id="scan-consent-box" name="consent" type="checkbox"'+(lead.consent?' checked':'')+'>I agree to NetArmored emailing me this report and contacting me about it. *</label><p class="err" id="err-consent" role="alert">Please agree to the email, or choose Show results only.</p></div>';
   h+='<div id="scan-turnstile"></div><p class="err" id="err-turnstile" role="alert">Please complete the spam check.</p>';
   h+='<p class="err" id="err-send" role="alert"></p>';
   h+='<p class="small muted" style="margin-top:14px">If you skip this step, your answers stay in this browser tab. If you agree, Cloudflare Workers AI may draft the summary from your answers, scores, and industry. It does not receive your name, email, phone, or business name. <a href="/privacy/">Privacy Notice</a>.</p>';
@@ -320,17 +357,16 @@ function renderConsent(){
   h+='<div class="scan-nav"><button type="button" class="btn btn-g" data-act="back"><span aria-hidden="true">\u2190</span> Back</button><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-g" data-act="skip">Show results only</button><button type="submit" class="btn btn-p">Email my report <span class="arr" aria-hidden="true">\u2192</span></button></span></div>';
   h+='</form></div>';
   getBody().innerHTML=h;
-  getBody().querySelector('[data-act=back]').addEventListener('click',function(){ readLead(); S.dir=-1; S.step=S.fu?'fu':4; render(); });
+  getBody().querySelector('[data-act=back]').addEventListener('click',function(){ readLead(); S.dir=-1; S.step=S.fu?'fu':questions().length-1; render(); });
   getBody().querySelector('[data-act=skip]').addEventListener('click',function(){ readLead(); S.mail={state:'skipped'}; finish(); });
   [['scan-name','err-name'],['scan-email','err-email'],['scan-phone','err-phone']].forEach(function(pair){
     var el=document.getElementById(pair[0]);
     if(el) el.addEventListener('input', function(){ var e=document.getElementById(pair[1]); if(e) e.classList.remove('on'); });
   });
-  var consentBox=document.getElementById('scan-consent-box');
-  if(consentBox) consentBox.addEventListener('change', function(){ var e=document.getElementById('err-consent'); if(e && consentBox.checked) e.classList.remove('on'); });
   getBody().querySelector('#scan-consent').addEventListener('submit',function(e){
     e.preventDefault();
     if(!validateLead()) return;
+    S.lead.consent=true;
     if(turnstileState==='failed' || turnstileLoadError){ showResultsWithoutEmail('The spam check could not load, so the report was not emailed. Your snapshot is below.'); return; }
     if(turnstileKey && !turnstileToken){
       var et=document.getElementById('err-turnstile');
@@ -345,13 +381,12 @@ function renderConsent(){
 }
 function validateLead(){
   readLead();
-  var name=document.getElementById('scan-name'), email=document.getElementById('scan-email'), phone=document.getElementById('scan-phone'), box=document.getElementById('scan-consent-box');
+  var name=document.getElementById('scan-name'), email=document.getElementById('scan-email'), phone=document.getElementById('scan-phone');
   var ok=true, first=null;
   function flag(id, bad, el){ var e=document.getElementById(id); if(e) e.classList.toggle('on', !!bad); if(bad){ ok=false; if(!first) first=el; } }
   flag('err-name', !S.lead.name, name);
   flag('err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.lead.email), email);
   flag('err-phone', !!(S.lead.phone && !/^[0-9+().\-\s]+$/.test(S.lead.phone)), phone);
-  flag('err-consent', !(box && box.checked), box);
   if(first && first.focus) first.focus();
   return ok;
 }
@@ -467,6 +502,7 @@ function renderDone(){
   var res=pick(), tiers=res.tiers, ind=res.ind;
   var h='<div class="qwrap"><p class="qnum">Your AI Opportunity Snapshot</p><h2 class="qtitle">Here\u2019s what fits '+esc(IND[ind].short)+'</h2><p class="qhelp">A practical starting point based on your answers. Starred priorities are weighted higher.</p>';
   h+=mailBanner();
+  h+=workflowPanel();
   var labels={quick:'Quick win',integ:'Integration opportunity',long:'Longer-term roadmap'};
   ['quick','integ','long'].forEach(function(tier){
     var list=tiers[tier];
@@ -478,12 +514,31 @@ function renderDone(){
     });
     h+='</div>';
   });
-  h+='<div class="snap-actions"><button type="button" class="btn btn-p" data-act="dl">Download my snapshot</button><button type="button" class="btn btn-g" data-act="print">Print / save as PDF</button><a class="btn btn-g" href="'+esc(apptHref('scan-detailed-assessment'))+'">Request a detailed assessment</a><a class="btn btn-g" href="'+esc(apptHref('scan-consultation'))+'">Schedule a discovery consultation</a><a class="btn btn-g" href="'+esc(apptHref('scan-implementation'))+'">Discuss implementation priorities</a><button type="button" class="btn btn-g" data-act="restart">Start over</button></div>';
+  h+='<div class="snap-actions"><a class="btn btn-p" href="'+esc(apptHref('scan-consultation'))+'">Schedule a discovery consultation</a><button type="button" class="btn btn-g" data-act="restart">Start over</button></div>';
   h+='</div>';
   getBody().innerHTML=h;
-  getBody().querySelector('[data-act=dl]').addEventListener('click',download);
-  getBody().querySelector('[data-act=print]').addEventListener('click',function(){ window.print(); });
   getBody().querySelector('[data-act=restart]').addEventListener('click',function(){ S={ind:S.ind,step:-1,a:{},fu:null,fuA:null,dir:-1,lead:{name:'',email:'',phone:'',business:'',consent:false},mail:null}; render(); });
+}
+function lastQ(){ var qs=questions(); return qs[qs.length-1]; }
+function oneLabel(){
+  var q=lastQ(), v=S.a[q.id+'_one']; if(!v) return '';
+  var o=q.opts.filter(function(x){return x[0]===v;})[0]; return o?o[1]:'';
+}
+function workflowLines(){
+  var out=[], wf=S.a.workflow||[];
+  wf.forEach(function(w){ if(WFREP[w]) out.push(WFREP[w]); });
+  return out;
+}
+function faqHref(n){ return '../faq/#faq-'+n; }
+function workflowPanel(){
+  var lines=workflowLines(), one=oneLabel();
+  if(!lines.length && !one) return '';
+  var h='<div class="wf-panel"><h3 class="wf-h">What you told us \u2014 and how we\u2019d handle it</h3>';
+  lines.forEach(function(l){
+    h+='<div class="wf-line"><p><b>'+esc(l.say)+'</b> '+esc(l.txt)+'</p><a class="wf-link" href="'+faqHref(l.faq)+'">Read the full answer <span aria-hidden="true">\u2192</span></a></div>';
+  });
+  if(one){ h+='<div class="wf-line wf-one"><p><b>The one that matters most to you:</b> '+esc(one)+'. We would agree this as your single success measure up front and review it with you at 30\u201360 days.</p><a class="wf-link" href="'+faqHref(10)+'">How we measure success <span aria-hidden="true">\u2192</span></a></div>'; }
+  return h+'</div>';
 }
 function mailBanner(){
   if(!S.mail) return '';
@@ -494,12 +549,18 @@ function mailBanner(){
   if(S.mail.state==='skipped') return '<p class="mail-status">Nothing was emailed. Your snapshot is only on this screen.</p>';
   return '';
 }
+function softenTitle(s){
+  s=String(s||'');
+  if(!s) return s;
+  if(/^[A-Z]{2}/.test(s)) return s;
+  return s.charAt(0).toLowerCase()+s.slice(1);
+}
 function shortClientSummary(){
   var res=pick();
   var bits=[];
   ['quick','integ','long'].forEach(function(tier){ res.tiers[tier].forEach(function(x){ if(bits.length<2) bits.push(x.op.t); }); });
-  if(!bits.length) return 'AI Opportunity Scan. A short conversation would help choose a first step.';
-  return ('AI Opportunity Scan. Start with '+bits[0]+(bits[1]?', then '+bits[1]:'')+'.').slice(0,280);
+  if(!bits.length) return 'From my AI Opportunity Scan: a short conversation would help choose a first step.';
+  return ('From my AI Opportunity Scan: interested in '+softenTitle(bits[0])+(bits[1]?' first, then '+softenTitle(bits[1]):'')+'.').slice(0,280);
 }
 function apptHref(source){
   var lead=S.lead||{};
@@ -517,16 +578,6 @@ function apptHref(source){
   }
   return '/contact/?source='+encodeURIComponent(source);
 }
-function download(){
-  var res=pick();
-  var text='NetArmored AI Opportunity Snapshot\n\nIndustry: '+IND[res.ind].name+'\n\n';
-  ['quick','integ','long'].forEach(function(tier){
-    res.tiers[tier].forEach(function(x){ text+=x.op.t+'\n'+x.op.b+'\n\n'; });
-  });
-  text+=(S.mail&&S.mail.state==='sent')?'A copy was emailed to you and to NetArmored.\n':'This copy was not emailed.\n';
-  var blob=new Blob([text],{type:'text/plain'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='netarmored-ai-snapshot.txt'; a.click();
-}
 function loadMailConfig(){
   if(previewHost) return;
   fetch(apiBase()+'api/scan-config',{headers:{'Accept':'application/json'},credentials:'same-origin'})
@@ -542,5 +593,15 @@ function showPreviewNotice(){
 loadMailConfig();
 showPreviewNotice();
 render();
+(function(){
+  var all=document.getElementById('cq-all');
+  if(!all) return;
+  function setAll(on){
+    document.querySelectorAll('.cq-extra').forEach(function(d){ d.hidden=!on; });
+    all.setAttribute('aria-expanded', on?'true':'false');
+    all.firstChild.nodeValue=on?'Show fewer ':'See all questions ';
+  }
+  all.addEventListener('click',function(e){ e.preventDefault(); setAll(all.getAttribute('aria-expanded')!=='true'); });
+})();
 window.__naScan={S:S,build:pick};
 })();

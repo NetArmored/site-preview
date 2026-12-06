@@ -4,8 +4,8 @@
  * Today this is a prefilled /contact/ page. source stays scan-consultation
  * for that button. A self-booking calendar can replace buildAppointmentUrl
  * later; keep the same arguments so the scan and both emails pick it up
- * in one place. This URL never sets consent — the contact form leaves
- * that box unticked.
+ * in one place. This URL does not set a consent parameter. Sending
+ * the contact form is the visitor's consent.
  */
 
 export const INDUSTRY_LABELS = {

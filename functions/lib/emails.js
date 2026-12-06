@@ -22,6 +22,13 @@ function button(url, label) {
   return '<a href="' + esc(url) + '" style="display:inline-block;background:#377DFF;color:#ffffff;text-decoration:none;font:700 16px/1 Arial,Helvetica,sans-serif;padding:14px 22px;border-radius:10px;">' + esc(label) + '</a>';
 }
 
+function bookButton(url) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 8px;"><tr><td align="center">'
+    + '<a href="' + esc(url) + '" style="display:block;background:#377DFF;color:#ffffff;text-decoration:none;font:700 17px/1.2 Arial,Helvetica,sans-serif;padding:16px 22px;border-radius:10px;text-align:center;">Book a time with NetArmored</a>'
+    + '</td></tr></table>'
+    + '<p style="margin:0 0 22px;font:14px/1.45 Arial,Helvetica,sans-serif;color:#5C6B80;text-align:center;">Your details are already filled in on the form.</p>';
+}
+
 function shell(title, inner) {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title></head>'
     + '<body style="margin:0;padding:0;background:#E7EEF6;">'
@@ -106,11 +113,12 @@ export function buildMessages(input) {
   const visitorHtml = shell('Your AI Opportunity Snapshot',
     '<p style="margin:0 0 14px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#1B2738;">Hello ' + esc(firstName(contact.name)) + ',</p>'
     + '<p style="margin:0 0 14px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#1B2738;">Here is the snapshot from your AI Opportunity Scan for ' + esc(report.industryName) + '. It is a practical starting point, not a quote or a guaranteed result.</p>'
+    + bookButton(appointmentUrl)
     + '<p style="margin:18px 0 8px;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#377DFF;">What the scan found</p>'
     + paragraphs(summary.text)
     + '<p style="margin:6px 0 18px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#1B2738;"><b>What to fix first:</b> ' + esc(report.fixFirst ? report.fixFirst.title : 'A short conversation to choose the first workflow') + '.</p>'
-    + '<p style="margin:0 0 22px;">' + button(appointmentUrl, 'Schedule an appointment') + '</p>'
     + opps.html
+    + bookButton(appointmentUrl)
     + '<p style="margin:18px 0 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#5C6B80;">You asked us to email this report. We also sent a copy to NetArmored so we can follow up. When a writing assistant is available, Cloudflare Workers AI drafts the summary from your answers, scores, and industry only. It does not receive your name, email, phone, or business name.</p>'
   );
   const visitorText = [
@@ -123,10 +131,13 @@ export function buildMessages(input) {
     '',
     'What to fix first: ' + (report.fixFirst ? report.fixFirst.title : 'A short conversation to choose the first workflow') + '.',
     '',
-    'Schedule an appointment:',
+    'Book a time with NetArmored:',
     appointmentUrl,
     '',
     opps.text.trim(),
+    '',
+    'Book a time with NetArmored:',
+    appointmentUrl,
     '',
     'You asked us to email this report. We also sent a copy to NetArmored.',
     'When a writing assistant is available, Cloudflare Workers AI drafts the summary from your answers, scores, and industry only. It does not receive your name, email, phone, or business name.',

@@ -103,6 +103,20 @@ test('lead email goes only to hello and includes every field', () => {
   assert.match(messages.visitor.text, /received your consultation request/);
 });
 
+test('scan consultation without a marketing field records insights opt-in as no', () => {
+  const cleaned = validateContact({
+    name: 'Ada',
+    email: 'ada@example.com',
+    biz: 'Cafe',
+    industry: 'Other',
+    consent: 'on',
+    lead_source: 'scan-consultation'
+  });
+  assert.equal(cleaned.ok, true);
+  assert.equal(cleaned.value.insights, false);
+  assert.match(buildContactMessages(cleaned.value).lead.text, /Insights opt-in: No/);
+});
+
 test('a valid submission emails hello and confirms to the visitor', async () => {
   const { calls, fetchImpl } = mockFetch(true);
   const res = await handleContact(request(fields(), { ip: '203.0.113.21' }), env(), { fetch: fetchImpl, now: () => 1764028800000 });

@@ -92,6 +92,11 @@ function cleanAnswers(industry, raw) {
       if (!spec[qid] || !spec[qid].text) errors.push('answers');
       return;
     }
+    if (key.endsWith('_one')) {
+      const qid = key.slice(0, -4);
+      if (!spec[qid] || !spec[qid].one) errors.push('answers');
+      return;
+    }
     if (key === 'ready') return;
     if (!spec[key]) errors.push('answers');
   });
@@ -125,6 +130,19 @@ function cleanAnswers(industry, raw) {
         if (text == null || text === '') answers[key + '_text'] = '';
         else if (typeof text === 'string') answers[key + '_text'] = oneLine(text, 500);
         else errors.push('answers');
+      }
+      if (rule.one) {
+        const one = raw[key + '_one'];
+        if (one == null || one === '') {
+          answers[key + '_one'] = null;
+        } else if (typeof one === 'string' && picks.includes(one)) {
+          answers[key + '_one'] = one;
+          answers[key + '_star'] = one;
+        } else if (typeof one === 'string') {
+          answers[key + '_one'] = null;
+        } else {
+          errors.push('answers');
+        }
       }
     } else if (rule.text) {
       const text = raw[key];

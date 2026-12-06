@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { evaluateScan, opportunityIds } from '../functions/lib/engine.js';
+import { evaluateScan, opportunityIds, questionsFor, shortScanSummary } from '../functions/lib/engine.js';
 import { validateSubmission } from '../functions/lib/validate.js';
 import { toAiFacts, templateSummary, writeSummary, buildPrompt } from '../functions/lib/summary.js';
 import { buildMessages, leadRecipient, fromAddress } from '../functions/lib/emails.js';
@@ -32,13 +32,14 @@ function scanBody(extra) {
         q1_star: 'services',
         q1_text: 'Local clients',
         bizname: 'Analytical Engines',
-        frustration: ['admin'],
-        frustration_star: 'admin',
-        frustration_text: 'Invoices pile up',
+        workflow: ['copypaste', 'approve'],
+        workflow_star: 'copypaste',
+        workflow_text: 'Invoices pile up',
         timesinks: ['entry', 'invoice'],
         timesinks_star: 'entry',
         tech: ['email', 'cloud', 'acct'],
         outcome: ['time'],
+        outcome_one: 'time',
         outcome_star: 'time',
         ready: 'pilot'
       }
@@ -93,7 +94,10 @@ test('opportunity ids match the browser scan catalog', () => {
   const src = readFileSync(new URL('../assets/scan.js', import.meta.url), 'utf8');
   const ids = [...src.matchAll(/\{id:'([^']+)',tier:/g)].map((m) => m[1]);
   assert.deepEqual(opportunityIds(), ids);
-  assert.match(src, /frustration_star \|\| S\.a\.timesinks_star \|\| S\.a\.outcome_star \|\| S\.a\.ops_star \|\| S\.a\.improve_star/);
+  assert.match(src, /workflow/);
+  assert.match(src, /Which ONE matters most/);
+  assert.equal(src.includes('PREVIEW_ONLY'), false);
+  assert.equal(src.includes('scan-consent-box'), false);
 });
 
 test('starring the most important answer raises that opportunity’s match score', () => {
@@ -102,7 +106,7 @@ test('starring the most important answer raises that opportunity’s match score
   const starred = evaluateScan(base);
   const without = evaluateScan({
     industry: 'general',
-    answers: Object.assign({}, base.answers, { frustration_star: null, timesinks_star: null, outcome_star: null }),
+    answers: Object.assign({}, base.answers, { workflow_star: null, timesinks_star: null, outcome_star: null, outcome_one: null }),
     followUp: null,
     followUpAnswer: null
   });
@@ -111,8 +115,24 @@ test('starring the most important answer raises that opportunity’s match score
   assert.ok(docsStar, 'document intake should be recommended');
   assert.ok(docsPlain);
   assert.equal(docsStar.match, docsPlain.match + 4);
-  assert.equal(plain.starred.some((s) => s.id === 'admin'), true);
-  assert.equal(without.starred.some((s) => s.id === 'admin'), false);
+  assert.equal(plain.starred.some((s) => s.id === 'copypaste'), true);
+  assert.equal(without.starred.some((s) => s.id === 'copypaste'), false);
+});
+
+test('workflow answers and the most-important pick score and validate', () => {
+  assert.deepEqual(questionsFor('general').map((q) => q.id), ['q1', 'workflow', 'timesinks', 'tech', 'outcome']);
+  assert.deepEqual(questionsFor('hospitality').map((q) => q.id), ['q1', 'promo', 'ops', 'systems', 'workflow', 'improve']);
+  const cleaned = validateSubmission(scanBody());
+  assert.equal(cleaned.ok, true);
+  assert.deepEqual(cleaned.value.scan.answers.workflow, ['copypaste', 'approve']);
+  assert.equal(cleaned.value.scan.answers.outcome_one, 'time');
+  assert.equal(cleaned.value.scan.answers.outcome_star, 'time');
+  const report = evaluateScan(cleaned.value.scan);
+  assert.match(shortScanSummary(report), /^From my AI Opportunity Scan: interested in /);
+  assert.equal(shortScanSummary(report).includes('AI Opportunity Scan. Start with'), false);
+  const old = scanBody();
+  old.scan.answers.frustration = ['admin'];
+  assert.equal(validateSubmission(old).ok, false);
 });
 
 test('hospitality copy overrides are applied by the server', () => {
@@ -145,7 +165,7 @@ test('validation rejects missing contact, bad email, and unknown answers', () =>
   assert.ok(missing.errors.includes('consent'));
 
   const junk = scanBody();
-  junk.scan.answers.frustration = ['admin', 'drop-tables'];
+  junk.scan.answers.workflow = ['copypaste', 'drop-tables'];
   const bad = validateSubmission(junk);
   assert.equal(bad.ok, false);
   assert.ok(bad.errors.includes('answers'));
@@ -157,13 +177,13 @@ test('validation rejects missing contact, bad email, and unknown answers', () =>
 
 test('validation strips a star that was not selected and ignores client scores', () => {
   const body = scanBody();
-  body.scan.answers.frustration_star = 'security';
+  body.scan.answers.workflow_star = 'data';
   body.scores = [{ id: 'l_ops', match: 9999 }];
   body.html = '<b>fake</b>';
   body.to = ['attacker@example.net'];
   const cleaned = validateSubmission(body);
   assert.equal(cleaned.ok, true);
-  assert.equal(cleaned.value.scan.answers.frustration_star, null);
+  assert.equal(cleaned.value.scan.answers.workflow_star, null);
   assert.equal(cleaned.value.scores, undefined);
 });
 
@@ -176,7 +196,7 @@ test('AI facts contain answers and scores, never contact details', () => {
   assert.equal(blob.includes('ada lovelace'), false);
   assert.equal(blob.includes('702'), false);
   assert.equal(blob.includes('analytical engines'), false);
-  assert.match(blob, /administrative workload/);
+  assert.match(blob, /copy and paste or retype/);
   assert.match(blob, /starred most important/);
   assert.ok(facts.recommendations[0].matchScore > 0);
   assert.equal(buildPrompt(facts).toLowerCase().includes('ada@example.com'), false);
@@ -204,7 +224,7 @@ test('appointment link prefills contact and does not tick consent', () => {
     business: CONTACT.business,
     phone: CONTACT.phone,
     industry: 'Professional Services',
-    summary: 'AI Opportunity Scan. Start with Document and intake automation.'
+    summary: 'From my AI Opportunity Scan: interested in document and intake automation.'
   }));
   assert.equal(url.origin, 'https://preview.example');
   assert.equal(url.pathname, '/contact/');
@@ -214,7 +234,7 @@ test('appointment link prefills contact and does not tick consent', () => {
   assert.equal(url.searchParams.get('business'), CONTACT.business);
   assert.equal(url.searchParams.get('phone'), CONTACT.phone);
   assert.equal(url.searchParams.get('industry'), 'Professional Services');
-  assert.match(url.searchParams.get('summary'), /Document and intake/);
+  assert.match(url.searchParams.get('summary'), /document and intake/i);
   assert.equal(url.searchParams.get('consent'), null);
 });
 
@@ -236,10 +256,11 @@ test('emails are built only for hello@ and the visitor, with escaped HTML', () =
   assert.equal(messages.visitor.to[0], cleaned.contact.email);
   assert.equal(messages.visitor.reply_to, 'hello@netarmored.com');
   assert.equal(messages.visitor.from, 'NetArmored <hello@netarmored.com>');
-  assert.match(messages.visitor.html, /Schedule an appointment/);
-  assert.match(messages.visitor.text, /Schedule an appointment/);
+  assert.equal((messages.visitor.html.match(/Book a time with NetArmored/g) || []).length, 2);
+  assert.equal((messages.visitor.text.match(/Book a time with NetArmored:/g) || []).length, 2);
+  assert.equal(messages.visitor.html.includes('Schedule an appointment'), false);
   assert.match(messages.visitor.html, /source=scan-consultation/);
-  assert.match(messages.lead.html, /★ Administrative workload|Administrative workload/);
+  assert.match(messages.lead.html, /★ We copy and paste or retype between apps/);
   assert.match(messages.lead.text, /Starred priorities/);
   assert.match(messages.lead.html, /Match /);
   assert.equal(messages.lead.html.includes('<img'), false);
@@ -283,7 +304,8 @@ test('a full submission sends two Resend emails and verifies Turnstile', async (
   assert.deepEqual(lead.to, ['hello@netarmored.com']);
   assert.equal(lead.from, 'NetArmored <hello@netarmored.com>');
   assert.equal(visitor.reply_to, 'hello@netarmored.com');
-  assert.match(visitor.html, /Schedule an appointment/);
+  assert.equal((visitor.html.match(/Book a time with NetArmored/g) || []).length, 2);
+  assert.equal(visitor.html.includes('Schedule an appointment'), false);
   assert.match(lead.html, /source=scan-consultation/);
   assert.equal(lead.html.includes('fake'), false);
   assert.equal(lead.subject.includes('wire'), false);

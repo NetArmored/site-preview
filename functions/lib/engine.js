@@ -3,10 +3,11 @@
    Mirrors assets/scan.js (questions, tags, score, pick, and the star boost).
    Emails use this result. Scores, titles, and HTML supplied by the browser are ignored.
 
-   Star boost, same rule as assets/scan.js: the first of
-   frustration_star, timesinks_star, outcome_star, ops_star, improve_star
-   adds 4 points when it matches a trigger. Every star is still listed
-   in the report, including stars on questions that do not change the score.
+   Star boost, same rule as assets/scan.js: a star on workflow, timesinks,
+   outcome, ops, or improve adds 4 points once when it matches a trigger.
+   A workflow star is mapped through WFMAP first. On the last question the
+   "which ONE matters most" pick is stored as that question's star.
+   Every star is still listed in the report.
 */
 
 const IND = {
@@ -40,11 +41,33 @@ const READY = [
   ['foundation', 'We need the technology foundation first']
 ];
 
+const WORKFLOW_Q = {
+  id: 'workflow',
+  title: 'How does work move through your business today?',
+  type: 'multi',
+  opts: [
+    ['copypaste', 'We copy and paste or retype between apps'],
+    ['approve', 'Someone approves before anything goes to customers'],
+    ['handoff', 'Tricky customer issues have to go to a person'],
+    ['drafts', 'We’ve tried AI tools that only write drafts'],
+    ['data', 'We worry about where our customer data goes']
+  ],
+  text: true
+};
+
+const WFMAP = {
+  copypaste: { f: ['admin'], ts: ['entry'] },
+  approve: { f: ['approve'] },
+  handoff: { f: ['response', 'handoff'] },
+  drafts: { f: ['admin', 'drafts'] },
+  data: { f: ['security'] }
+};
+
 const GQ_REST = [
-  { id: 'frustration', title: 'What’s your biggest business frustration right now?', type: 'multi', opts: [['staff', 'Staffing and workload'], ['admin', 'Administrative workload'], ['cost', 'Operating costs'], ['acquire', 'Winning new customers'], ['response', 'Slow responses to customers'], ['visibility', 'Reporting and visibility'], ['growth', 'Growing without chaos'], ['security', 'Technology or security worries']], text: true },
+  WORKFLOW_Q,
   { id: 'timesinks', title: 'Where does your team spend the most unnecessary time?', type: 'multi', opts: [['entry', 'Typing the same data into multiple places'], ['sched', 'Scheduling and rescheduling'], ['comms', 'Answering routine customer questions'], ['report', 'Building reports and spreadsheets'], ['coord', 'Chasing updates and handoffs'], ['docs', 'Handling documents, forms and intake'], ['inventory', 'Inventory, ordering and supplies'], ['invoice', 'Invoicing and payment follow-up']] },
   { id: 'tech', title: 'What technology currently supports your business?', type: 'multi', opts: [['sheets', 'Spreadsheets or paper'], ['email', 'Email and shared calendars'], ['acct', 'Accounting software'], ['pos', 'Point-of-sale (POS)'], ['crm', 'CRM or customer database'], ['schedsw', 'Scheduling or booking software'], ['industry', 'Industry-specific software'], ['cloud', 'Cloud file storage'], ['network', 'Our own servers or managed network'], ['limited', 'Very little — we’re starting from scratch']], exclusive: 'limited' },
-  { id: 'outcome', title: 'What result would make the biggest difference?', type: 'multi', opts: [['time', 'Give my team time back'], ['response', 'Respond to customers faster'], ['revenue', 'Win more business'], ['visibility', 'See clearly what’s working'], ['cost', 'Reduce operating costs'], ['scale', 'Grow without adding chaos']], readiness: true }
+  { id: 'outcome', title: 'What result would make the biggest difference?', type: 'multi', opts: [['time', 'Give my team time back'], ['response', 'Respond to customers faster'], ['revenue', 'Win more business'], ['visibility', 'See clearly what’s working'], ['cost', 'Reduce operating costs'], ['scale', 'Grow without adding chaos']], readiness: true, one: true }
 ];
 
 const HQ = [
@@ -52,7 +75,8 @@ const HQ = [
   { id: 'promo', title: 'How do you currently promote events and attract returning customers?', type: 'multi', opts: [['social', 'Social media posts'], ['specials', 'Food and drink specials'], ['music', 'Live music and entertainment'], ['messaging', 'Customer text or email messaging'], ['calendar', 'An events calendar'], ['loyalty', 'Loyalty or player programs'], ['wom', 'Mostly word of mouth']] },
   { id: 'ops', title: 'What are the biggest operational problems?', type: 'multi', opts: [['inventory', 'Inventory and ordering'], ['waste', 'Food waste'], ['staffing', 'Staffing'], ['scheduling', 'Scheduling'], ['marketing', 'Marketing takes too much time'], ['reporting', 'Reporting'], ['slow', 'Slow nights'], ['admin', 'Manual administration']] },
   { id: 'systems', title: 'Which systems do you use?', type: 'multi', opts: [['pos', 'POS'], ['acct', 'Accounting'], ['inventorysw', 'Inventory'], ['schedsw', 'Staff scheduling'], ['marketingsw', 'Marketing / email / text tools'], ['gamingvendor', 'Gaming provider relationship'], ['sheets', 'Spreadsheets or paper'], ['limited', 'Not sure / very little']], exclusive: 'limited' },
-  { id: 'improve', title: 'What improvement matters most?', type: 'multi', opts: [['traffic', 'More customer traffic'], ['fnb', 'Food and beverage profitability'], ['event', 'Event profitability'], ['efficiency', 'Operational efficiency'], ['repeat', 'More repeat visits'], ['visibility', 'Management visibility']], readiness: true }
+  WORKFLOW_Q,
+  { id: 'improve', title: 'What improvement matters most?', type: 'multi', opts: [['traffic', 'More customer traffic'], ['fnb', 'Food and beverage profitability'], ['event', 'Event profitability'], ['efficiency', 'Operational efficiency'], ['repeat', 'More repeat visits'], ['visibility', 'Management visibility']], readiness: true, one: true }
 ];
 
 const FU = {
@@ -64,7 +88,7 @@ const FU = {
 };
 
 const OPP = [
-  { id: 'q_comms', tier: 'quick', t: 'AI-assisted customer response', b: 'Draft accurate first responses to routine questions and requests from your approved information, with staff reviewing anything unusual before it is sent.', imp: 3, eff: 2, needs: ['email', 'crm', 'marketingsw'], tr: { f: ['response', 'acquire'], ts: ['comms'], o: ['response', 'revenue', 'traffic'] } },
+  { id: 'q_comms', tier: 'quick', t: 'AI-assisted customer response', b: 'Draft accurate first responses to routine questions and requests from your approved information, with staff reviewing anything unusual before it is sent.', imp: 3, eff: 2, needs: ['email', 'crm', 'marketingsw'], tr: { f: ['response', 'acquire', 'handoff'], ts: ['comms'], o: ['response', 'revenue', 'traffic'] } },
   { id: 'q_mkt', tier: 'quick', t: 'Coordinated promotions assistant', b: 'Prepare consistent promotions across channels from one brief, with management approval before anything is published.', imp: 3, eff: 2, needs: ['marketingsw', 'email'], tr: { f: ['acquire'], ts: ['marketing'], o: ['revenue', 'traffic', 'repeat', 'event'] } },
   { id: 'q_docs', tier: 'quick', t: 'Document and intake automation', b: 'Capture information from forms, emails and documents once, check it, and route it to the right place automatically.', imp: 3, eff: 2, needs: ['email', 'cloud'], tr: { f: ['admin'], ts: ['docs', 'entry'], o: ['time'] } },
   { id: 'q_report', tier: 'quick', t: 'Automated weekly management report', b: 'A plain-English weekly summary assembled from the data you already have, so decisions don’t wait on someone building spreadsheets.', imp: 3, eff: 2, needs: ['acct', 'pos', 'sheets'], tr: { f: ['visibility'], ts: ['report', 'reporting'], o: ['visibility'] } },
@@ -77,7 +101,7 @@ const OPP = [
   { id: 'i_dispatch', tier: 'integ', t: 'Dispatch and scheduling integration', b: 'Connect job requests, schedules and field updates so the office and crews work from the same live picture.', imp: 4, eff: 3, needs: ['schedsw', 'industry', 'crm'], tr: { f: ['staff', 'growth'], ts: ['sched', 'coord'], o: ['time', 'scale'] }, ind: ['logistics', 'home'] },
   { id: 'l_ops', tier: 'long', t: 'Integrated intelligent operations platform', b: 'A connected platform for forecasting, scheduling, customer engagement and reporting that grows with the business.', imp: 5, eff: 5, needs: ['pos', 'acct', 'crm', 'industry'], tr: { f: ['growth', 'visibility'], o: ['scale', 'visibility', 'fnb', 'event'] } },
   { id: 'l_forecast', tier: 'long', t: 'Demand forecasting and resource planning', b: 'Use your own history to anticipate busy and slow periods, then plan staffing, purchasing and promotions around them.', imp: 5, eff: 4, needs: ['pos', 'schedsw', 'inventorysw', 'acct'], tr: { f: ['staff', 'cost'], ts: ['inventory', 'sched', 'scheduling', 'slow', 'waste'], o: ['cost', 'efficiency', 'traffic'] } },
-  { id: 'l_agents', tier: 'long', t: 'Coordinated AI agents with approval boundaries', b: 'Specialized assistants that handle multi-step routine work across systems, operating within defined limits and escalating to people for approval.', imp: 5, eff: 5, needs: ['crm', 'acct', 'cloud', 'industry'], tr: { f: ['admin', 'growth', 'staff'], ts: ['coord', 'entry'], o: ['scale', 'time'] } },
+  { id: 'l_agents', tier: 'long', t: 'Coordinated AI agents with approval boundaries', b: 'Specialized assistants that handle multi-step routine work across systems, operating within defined limits and escalating to people for approval.', imp: 5, eff: 5, needs: ['crm', 'acct', 'cloud', 'industry'], tr: { f: ['admin', 'growth', 'staff', 'approve', 'drafts'], ts: ['coord', 'entry'], o: ['scale', 'time'] } },
   { id: 'l_found', tier: 'long', t: 'Secure technology foundation roadmap', b: 'A staged plan for connectivity, identity, data organization and security so later automation and AI have something solid to build on.', imp: 4, eff: 3, needs: [], tr: { f: ['security', 'growth'], o: ['scale'] }, foundation: true }
 ];
 
@@ -169,7 +193,8 @@ function cloneQ(q) {
     extra: q.extra ? q.extra.map(function (x) { return x.slice(); }) : undefined,
     text: !!q.text,
     exclusive: q.exclusive || null,
-    readiness: !!q.readiness
+    readiness: !!q.readiness,
+    one: !!q.one
   };
 }
 
@@ -182,7 +207,8 @@ export function answerSpec(industry) {
       star: q.type === 'multi',
       text: !!q.text,
       exclusive: q.exclusive || null,
-      readiness: !!q.readiness
+      readiness: !!q.readiness,
+      one: !!q.one
     };
     (q.extra || []).forEach(function (x) {
       spec[x[0]] = { text: true, max: 120, pii: !!x[2] };
@@ -228,12 +254,18 @@ function tags(industry, answers) {
     if (has(imps, 'efficiency')) t.f.push('staff');
     if (any(imps, ['fnb', 'event'])) t.f.push('visibility');
   } else {
-    t.f = (answers.frustration || []).slice();
+    t.f = [];
     t.ts = (answers.timesinks || []).slice();
     t.tech = (answers.tech || []).slice();
     const outs = Array.isArray(answers.outcome) ? answers.outcome : (answers.outcome ? [answers.outcome] : []);
     outs.forEach(function (o) { if (o) t.o.push(o); });
   }
+  (answers.workflow || []).forEach(function (w) {
+    const mapped = WFMAP[w];
+    if (!mapped) return;
+    t.f = t.f.concat(mapped.f || []);
+    t.ts = t.ts.concat(mapped.ts || []);
+  });
   return t;
 }
 
@@ -249,8 +281,21 @@ function score(op, t, ind, answers) {
     if (hasNeed) s += 1; else s -= 1;
   }
   if (op.foundation && has(f, 'security')) s += 2;
-  const star = answers.frustration_star || answers.timesinks_star || answers.outcome_star || answers.ops_star || answers.improve_star;
-  if (star && ((op.tr.f || []).indexOf(star) > -1 || (op.tr.ts || []).indexOf(star) > -1 || (op.tr.o || []).indexOf(star) > -1)) s += 4;
+  const stars = [];
+  ['workflow', 'timesinks', 'outcome', 'ops', 'improve'].forEach(function (key) {
+    const value = answers[key + '_star'];
+    if (!value) return;
+    if (key === 'workflow') {
+      const mapped = WFMAP[value];
+      if (mapped) stars.push.apply(stars, (mapped.f || []).concat(mapped.ts || []));
+    } else {
+      stars.push(value);
+    }
+  });
+  const hit = stars.some(function (value) {
+    return (op.tr.f || []).indexOf(value) > -1 || (op.tr.ts || []).indexOf(value) > -1 || (op.tr.o || []).indexOf(value) > -1;
+  });
+  if (hit) s += 4;
   return s;
 }
 
@@ -356,8 +401,15 @@ export function evaluateScan(scan) {
   };
 }
 
+function softenTitle(title) {
+  const text = String(title || '');
+  if (!text || /^[A-Z]{2}/.test(text)) return text;
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 export function shortScanSummary(report) {
-  if (!report.fixFirst) return 'AI Opportunity Scan. No single starting point stood out; a short conversation would help.';
-  const second = report.also ? ', then ' + report.also.title : '';
-  return ('AI Opportunity Scan. Start with ' + report.fixFirst.title + second + '.').slice(0, 280);
+  if (!report.fixFirst) return 'From my AI Opportunity Scan: a short conversation would help choose a first step.';
+  const first = softenTitle(report.fixFirst.title);
+  const second = report.also ? ' first, then ' + softenTitle(report.also.title) : '';
+  return ('From my AI Opportunity Scan: interested in ' + first + second + '.').slice(0, 280);
 }
