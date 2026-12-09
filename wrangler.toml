@@ -15,5 +15,6 @@ binding = "AI"
 # (Preview and Production). It is not stored in this file, because a deploy
 # would otherwise overwrite the real key with a placeholder.
 [vars]
+TURNSTILE_SITE_KEY = "0x4AAAAAAGR_--SGTBuDdVK8"
 AI_MODEL = "@cf/meta/llama-3.2-3b-instruct"
 SITE_ORIGIN = "https://www.netarmored.com"
