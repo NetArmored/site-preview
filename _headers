@@ -13,3 +13,6 @@
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+/roldan/*
+  X-Robots-Tag: noindex, nofollow, noarchive
