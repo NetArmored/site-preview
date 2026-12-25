@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>NetArmored · Bid Desk (Interactive Preview)</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="mockbar">INTERACTIVE PREVIEW · sample data only · not the real app</div>
+
+<!-- 1. LOGIN -->
+<section id="s-login" class="screen login">
+  <div class="loginbox">
+    <div class="logocard"><img src="assets/netarmored-logo.jpg" alt="NetArmored"></div>
+    <h1>NetArmored<br><span>· Bid Desk</span></h1>
+    <p class="sub">Private staff access. Approved staff only.</p>
+    <div id="step-email">
+      <label for="email">Work email</label>
+      <input id="email" type="email" value="alex@demo-contractor.example" autocomplete="off">
+      <button class="btn primary wide" data-go="code">Send me a code</button>
+      <p class="hint">A 6-digit code goes to your email or phone.</p>
+    </div>
+    <div id="step-code" hidden>
+      <p class="sent">Code sent to <b>a•••@demo-contractor.example</b></p>
+      <div class="codes"><input value="4"><input value="8"><input value="1"><input value="7"><input value="2"><input value="9"></div>
+      <button class="btn primary wide" data-go="inbox">Verify and sign in</button>
+      <button class="linkbtn" data-go="login">Use a different email</button>
+    </div>
+    <p class="powered">powered by <b>NetArmored</b></p>
+  </div>
+</section>
+
+<!-- APP SHELL -->
+<div id="app" hidden>
+<header class="top">
+  <a href="#inbox" class="brand"><span class="logochip"><img src="assets/netarmored-mark.jpg" alt=""></span><span class="brandtxt"><span class="bn">NetArmored </span><em>· Bid Desk</em></span></a>
+  <nav class="nav">
+    <a href="#inbox" data-nav="inbox">Bid inbox</a>
+    <a href="#takeoff" data-nav="takeoff">Takeoff</a>
+    <a href="#estimate" data-nav="estimate">Estimate</a>
+    <a href="#proposal" data-nav="proposal">Proposal</a>
+    <a href="#log" data-nav="log">Bid log</a>
+  </nav>
+  <div class="user"><span class="avatar">AE</span><span class="uname">Alex · Estimator</span><a href="#login" class="signout">Sign out</a></div>
+</header>
+
+<main>
+<!-- 2. INBOX -->
+<section id="s-inbox" class="screen page">
+  <div class="phead"><div><h2>Bid inbox</h2><p class="sub">Invites from forwarded BuildingConnected and GC emails · 7 new today</p></div>
+    <div class="ph-actions"><a class="btn primary" href="#newbid">+ New bid · upload plans</a><button type="button" class="btn" id="fwdBtn">Forward settings</button></div></div>
+  <div class="filters" id="filters">
+    <button class="fchip on" data-f="all">All <b>7</b></button>
+    <button class="fchip" data-f="chase">Chase <b>3</b></button>
+    <button class="fchip" data-f="maybe">Maybe <b>2</b></button>
+    <button class="fchip" data-f="pass">Pass <b>2</b></button>
+    <button class="fchip" data-f="week">Due this week</button>
+    <button class="fchip" data-f="bc">BuildingConnected</button>
+    <button class="fchip" data-f="gc">GC email</button>
+  </div>
+  <div class="inboxgrid">
+    <div class="invites" id="invites"></div>
+    <aside class="detail card" id="detail"></aside>
+  </div>
+</section>
+
+<!-- 3. TAKEOFF -->
+<section id="s-takeoff" class="screen page">
+  <div class="phead"><div><p class="crumb"><a href="#inbox">Bid inbox</a> › Casino Room Gut</p><h2>Takeoff · Casino Room Gut, Level 2</h2>
+    <p class="sub">Desert Peak Builders · Sheet A-201 Demo Plan · Rev 2</p></div>
+    <div class="ph-actions"><a class="btn" href="#upload">Plans &amp; photos</a><button type="button" class="btn" id="cmpBtn">Compare addendum</button><a class="btn primary" href="#estimate">Build estimate →</a></div></div>
+  <div class="samplenote" id="sampleNote" hidden></div>
+  <div class="sheetbar">
+    <span class="sheetsel">Sheet <b>A-201</b> · Demo Plan</span>
+    <span class="ok">✓ Scale 1/8" = 1'-0" · checked against 42'-0" grid line</span>
+    <span class="tools"><button class="tbtn on">Area</button><button class="tbtn">Length</button><button class="tbtn">Count</button><button class="tbtn">Note</button></span>
+  </div>
+  <div class="viewbar" id="scopeBar">
+    <span class="vb-label">Show on plan</span>
+    <button type="button" class="vtoggle on" data-scope="sel" aria-pressed="true"><i class="sw sel"></i>Selective interior</button>
+    <button type="button" class="vtoggle on" data-scope="soft" aria-pressed="true"><i class="sw soft"></i>Soft demo</button>
+    <button type="button" class="vtoggle on" data-scope="hard" aria-pressed="true"><i class="sw hard"></i>Hard demo</button>
+    <button type="button" class="vtoggle on" data-scope="stay" aria-pressed="true"><i class="sw stay"></i>Stays / protect</button>
+    <button type="button" class="vtoggle ai on" id="aiLayerBtn" aria-pressed="true"><i class="sw ai"></i>AI suggestions</button>
+  </div>
+  <div class="tkgrid">
+    <div class="planwrap">
+      <div class="planstage">
+      <svg id="plan" viewBox="0 0 820 560" role="img" aria-label="Demo floor plan, sample"></svg>
+      <div class="pins" id="pins"></div>
+      </div>
+      <div class="pinread" id="pinRead" role="status" aria-live="polite">Tap a numbered pin on the plan to read the note.</div>
+      <div class="legend" id="scopeLegend">
+        <div class="lg-title">Scope</div>
+        <span><i class="sw sel"></i>Selective interior</span>
+        <span><i class="sw soft"></i>Soft demo</span>
+        <span><i class="sw hard"></i>Hard demo</span>
+        <span><i class="sw stay"></i>Stays / protect</span>
+        <span><i class="sw ai"></i>AI suggested (dashed until accepted)</span>
+        <div class="lg-title">Disposition</div>
+        <span><i class="mk keep"></i>Keep</span>
+        <span><i class="mk remove"></i>Remove</span>
+        <span><i class="mk salvage"></i>Owner salvage</span>
+      </div>
+    </div>
+    <aside class="qpanel">
+      <div class="ai-card" id="aiPanel">
+        <div class="ai-h"><span class="aibadge">AI suggested measurements</span><span class="aicount" id="aiCount">5 of 8 approved</span></div>
+        <div class="aibar"><i id="aiBar" style="width:62.5%"></i></div>
+        <p class="airule"><b>Rule:</b> nothing reaches the bid until a person accepts it.</p>
+        <button type="button" class="btn wide-s" id="aiAcceptHigh">Accept all high-confidence</button>
+        <div class="ailist" id="aiList"></div>
+      </div>
+      <div class="warncard" id="scopeWarn">
+        <div class="wc-h"><span class="wtag">⚠ Missing-scope warning</span></div>
+        <div id="warnBody"></div>
+      </div>
+      <div class="card">
+        <h3>Quantities <span class="muted small">traced to sheet A-201</span></h3>
+        <table class="qt"><thead><tr><th>Item</th><th>Scope</th><th class="r">Qty</th></tr></thead><tbody id="qtBody"><!-- rendered from the sample bid model --></tbody></table>
+        <div class="qt-foot"><span>Debris estimate</span><b data-t="tons1">56.8 tons</b></div>
+      </div>
+      <div class="card notes"><h3>Notes on plan <span class="muted small">tap to read</span></h3>
+        <button type="button" class="notebtn" data-pin="1"><span class="note n1">1</span> Verify in field: slab condition</button>
+        <button type="button" class="notebtn" data-pin="2"><span class="note n2">2</span> Owner salvage: 6 chandeliers</button>
+        <button type="button" class="notebtn" data-pin="3"><span class="haz">!</span> Floor mastic: asbestos survey pending</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. ESTIMATE -->
+<section id="s-estimate" class="screen page">
+  <div class="phead"><div><p class="crumb"><a href="#takeoff">Takeoff</a> › Casino Room Gut</p><h2>Demo estimate <span class="internal">INTERNAL · shows cost &amp; margin</span></h2>
+    <p class="sub">Desert Peak Builders · due Tue Dec 22, 2:00 PM · estimator: Alex</p></div>
+    <div class="ph-actions"><a class="btn" href="#takeoff">← Takeoff</a><a class="btn primary" href="#proposal">Preview proposal →</a></div></div>
+  <div class="kpis">
+    <div class="kpi"><span>Debris</span><b data-t="tonsT">56.8 t</b></div>
+    <div class="kpi"><span>Hauls</span><b data-t="hauls">9</b></div>
+    <div class="kpi"><span>Crew hours</span><b data-t="hours">438</b></div>
+    <div class="kpi"><span>Bid price</span><b data-t="bid">$159,100</b></div>
+    <div class="kpi margin"><span>Gross margin</span><b data-t="marginK">26.8%</b></div>
+  </div>
+  <div class="warncard" id="estWarn"><div class="wc-h"><span class="wtag">⚠ Missing-scope warning</span></div><div class="warnBody"></div></div>
+  <div class="card approved" id="estApproved"></div>
+  <div class="warn"><b>Missing-scope check:</b> plan note shows floor mastic removal; hazmat is flagged but not priced. Price it or list it as an exclusion.</div>
+  <div class="estgrid">
+    <div class="card"><h3>Debris by material</h3>
+      <table class="et"><thead><tr><th>Material</th><th class="r">Qty</th><th class="r">Tons</th><th class="r">Disposal</th></tr></thead><tbody id="debrisBody"></tbody><tfoot><tr><td>Total</td><td></td><td class="r" data-t="tons">56.8</td><td class="r" data-t="disp">$2,887</td></tr></tfoot></table>
+      <p class="small muted">Weights from the sample material table. Metal goes to the recycler, credited back.</p>
+    </div>
+    <div class="card"><h3>Cost build-up</h3>
+      <table class="et"><thead><tr><th>Line</th><th class="r dcol">Detail</th><th class="r">Cost</th></tr></thead><tbody id="costBody"></tbody><tfoot>
+        <tr><td>Direct cost</td><td></td><td class="r" data-t="direct">$99,052</td></tr>
+        <tr><td>Overhead 12%</td><td></td><td class="r" data-t="oh">$11,886</td></tr>
+        <tr><td>Contingency 5%</td><td></td><td class="r" data-t="cont">$5,547</td></tr>
+        <tr><td>Profit &amp; markup</td><td></td><td class="r" data-t="profit">$42,615</td></tr>
+        <tr class="big"><td>Bid price<span class="det" data-t="margin1">margin 26.8%</span></td><td class="r dcol" data-t="margin2">margin 26.8%</td><td class="r" data-t="bid2">$159,100</td></tr>
+      </tfoot></table>
+      <p class="small muted">Crew rates shown are sample placeholders.</p>
+    </div>
+  </div>
+  <div class="card pastcheck"><b>Past-job check:</b> <span data-t="persf">$26.25</span> per SF. Similar casino room guts in the sample bid history ran $24–$31 per SF. <span class="tag green">In range</span></div>
+</section>
+
+<!-- 5. PROPOSAL -->
+<section id="s-proposal" class="screen page">
+  <div class="phead noprint"><div><h2>Proposal preview <span class="internal client">CLIENT COPY · margin hidden</span></h2><p class="sub">Template: Casino room remodel</p></div>
+    <div class="ph-actions"><a class="btn" href="#estimate">← Estimate</a><button type="button" class="btn" id="pdfBtn">Download PDF</button><button class="btn primary" id="sendSign">Send for owner sign-off</button></div></div>
+  <div class="warncard noprint" id="propWarn"><div class="wc-h"><span class="wtag">⚠ Missing-scope warning · check before owner sign-off</span></div><div class="warnBody"></div><p class="small sendmsg" id="sendMsg" hidden></p></div>
+  <article class="paper">
+    <header class="pp-head"><img src="assets/netarmored-logo.jpg" alt="NetArmored"><div class="pp-co">Demo Contractor<br><span>Sample company · Commercial demolition</span></div></header>
+    <div class="pp-title"><h3>Demolition Proposal</h3><span>No. BD-2026-0412 · Dec 18, 2026</span></div>
+    <div class="pp-meta">
+      <div><span>Prepared for</span><b>Desert Peak Builders</b><br>Attn: Estimating Dept.</div>
+      <div><span>Project</span><b>Casino Room Gut, Level 2</b><br>Las Vegas Strip, Las Vegas, NV</div>
+      <div><span>Plans</span>A-201 Rev 2, Addendum 1<br>Bid due Tue Dec 22, 2026</div>
+    </div>
+    <h4>Scope of work</h4>
+    <p>Selective interior, soft and hard demolition of the Level 2 casino room, about 6,060 SF, including removal and legal disposal of debris, per plan sheet A-201 Rev 2.</p>
+    <div class="pp-cols">
+      <div><h4>Included</h4><ul id="inclList"></ul></div>
+      <div><h4>Excluded</h4><ul>
+        <li>Asbestos, lead or other hazardous material survey, abatement or disposal, including floor mastic</li>
+        <li>Structural demolition or shoring</li>
+        <li>MEP disconnects by others before demo starts</li>
+        <li>Permits and fees by GC unless noted</li>
+        <li>Patching, repair or new construction</li>
+        <li>Unforeseen concealed conditions</li>
+      </ul></div>
+    </div>
+    <div class="pp-total"><span>Total demolition price</span><b data-t="bid3">$159,100</b></div>
+    <p class="pp-terms">Price valid for 30 days. Payment per subcontract terms. Proposal assumes clear access to a loading dock and one debris staging area.</p>
+    <div class="pp-sign"><div>Accepted by: ______________________</div><div>Date: ____________</div></div>
+  </article>
+</section>
+
+<!-- 6. BID LOG -->
+<section id="s-log" class="screen page">
+  <div class="phead"><div><h2>Bid log</h2><p class="sub">Jul – Dec 2026 · 24 bids</p></div><div class="ph-actions"><button type="button" class="btn" id="expBtn">Export</button></div></div>
+  <div class="kpis">
+    <div class="kpi"><span>Bids sent</span><b>24</b></div>
+    <div class="kpi"><span>Won</span><b>9</b></div>
+    <div class="kpi"><span>Lost</span><b>10</b></div>
+    <div class="kpi"><span>Pending</span><b>5</b></div>
+    <div class="kpi margin"><span>Win rate</span><b>47%</b></div>
+  </div>
+  <div class="loggrid">
+    <div class="card"><h3>Win rate by month</h3>
+      <svg id="chart" viewBox="0 0 520 240" role="img" aria-label="Win rate by month chart"></svg>
+      <p class="small muted">Win rate = won ÷ decided bids. Casino room jobs: 5 of 8 won.</p>
+    </div>
+    <div class="card"><h3>Recent bids</h3>
+      <div class="logrows" id="logrows"></div>
+    </div>
+  </div>
+</section>
+<!-- 7. PLANS & PHOTOS (upload) -->
+<section id="s-upload" class="screen page">
+  <div class="phead"><div><p class="crumb"><a href="#inbox">Bid inbox</a> › <span id="upCrumb">Casino Room Gut</span></p>
+    <h2 id="upTitle">Plans &amp; photos</h2>
+    <p class="sub" id="upSub">Casino Room Gut, Level 2 · Desert Peak Builders · due Tue Dec 22, 2:00 PM</p></div>
+    <div class="ph-actions" id="upActions"><a class="btn" href="#inbox">← Bid detail</a><a class="btn primary" href="#takeoff">Open takeoff →</a></div></div>
+
+  <div class="card newbid" id="newBidForm" hidden>
+    <h3>New bid</h3>
+    <div class="nbgrid">
+      <label>Job name<input type="text" value="Retail Tenant Space Demo, Suite 210" autocomplete="off"></label>
+      <label>General contractor<input type="text" value="Sample Ridge Builders" autocomplete="off"></label>
+      <label>Bid due<input type="text" value="Thu Dec 24, 2:00 PM" autocomplete="off"></label>
+    </div>
+    <p class="small muted">Add plans or jobsite photos below. You can start a bid with photos only when there are no plans.</p>
+  </div>
+
+  <p class="demonote"><b>Demo:</b> files stay on this device, nothing is uploaded.</p>
+
+  <div class="drop" id="drop">
+    <div class="drop-ic" aria-hidden="true">⬆</div>
+    <p class="drop-h">Drag plan PDFs, CAD drawings or photos here</p>
+    <p class="drop-s">PDF, DWG, DXF · JPG, PNG, HEIC</p>
+    <div class="drop-btns">
+      <button type="button" class="btn primary upbtn" id="chooseBtn">Choose files</button>
+      <button type="button" class="btn upbtn cambtn" id="camBtn">📷 Take photo</button>
+    </div>
+    <input type="file" id="fileInput" multiple accept=".pdf,.dwg,.dxf,application/pdf,image/*" hidden>
+    <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+  </div>
+  <p class="upmsg" id="upMsg" role="status" aria-live="polite" hidden></p>
+
+  <div class="upsec" id="addedSec" hidden>
+    <h3 class="uph">Added files <span class="muted small" id="addedCount"></span></h3>
+    <div class="filelist" id="addedList"></div>
+  </div>
+
+  <div id="sampleBlocks">
+    <div class="upsec">
+      <h3 class="uph">Plan sheets <span class="muted small">sample · 4 sheets sorted and labeled</span></h3>
+      <div class="sheetgrid" id="sampleSheets"></div>
+    </div>
+    <div class="upsec">
+      <h3 class="uph">Jobsite photos <span class="muted small">sample · walkthrough Thu Dec 17</span></h3>
+      <div class="photogrid" id="samplePhotos"></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="appfoot">powered by <b>NetArmored</b> · Interactive preview with sample data · NetArmored</footer>
+<div class="sheet-bg" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-card"><div class="sheet-h"><h3 id="sheetTitle"></h3><button type="button" class="btn" id="sheetClose">Close</button></div><div id="sheetBody"></div></div>
+</div>
+<nav class="bottomnav">
+  <a href="#inbox" data-nav="inbox">Inbox</a><a href="#takeoff" data-nav="takeoff">Takeoff</a><a href="#estimate" data-nav="estimate">Estimate</a><a href="#proposal" data-nav="proposal">Proposal</a><a href="#log" data-nav="log">Bid log</a>
+</nav>
+</div>
+<script src="app.js"></script>
+</body></html>
