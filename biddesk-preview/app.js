@@ -121,6 +121,15 @@ function setUploadMode(mode){
   $("#upTitle").textContent = nb ? "New bid · plans & photos" : "Plans & photos";
   $("#upSub").textContent = nb ? "Start a bid by adding plan PDFs, CAD drawings or jobsite photos" : "Casino Room Gut, Level 2 · Desert Peak Builders · due Tue Dec 22, 2:00 PM";
   $("#upActions").innerHTML = nb ? '<a class="btn" href="#inbox">← Bid inbox</a>' : '<a class="btn" href="#inbox">← Bid detail</a><a class="btn primary" href="#takeoff">Open takeoff →</a>';
+  // NOTE-R5: a new bid offers no upload until it is saved or opened.
+  const dz = $("#drop"); if (dz) dz.hidden = nb;
+  const dn = dz && dz.previousElementSibling && dz.previousElementSibling.classList.contains("demonote") ? dz.previousElementSibling : null;
+  if (dn) dn.hidden = nb;
+  if (nb){ const ad = $("#addedSec"); if (ad) ad.hidden = true; msg(""); }
+  else renderAdded();
+  const hint = $("#newBidForm p.small");
+  if (hint) hint.textContent = nb ? "Save or open this bid before attaching plans and photos." : "Add plans or jobsite photos below. You can start a bid with photos only when there are no plans.";
+  if (nb) $("#upSub").textContent = "Start a bid here. Plans and photos can be attached after the bid is saved or opened.";
 }
 function kindOf(f){
   const n = f.name.toLowerCase();
@@ -180,12 +189,12 @@ async function addFiles(list, photo){
 }
 $("#chooseBtn").onclick = () => $("#fileInput").click();
 $("#camBtn").onclick = () => $("#camInput").click();
-$("#fileInput").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
-$("#camInput").onchange = e => { addFiles([...e.target.files], true); e.target.value = ""; };
+$("#fileInput").onchange = e => { if ((location.hash || "") !== "#newbid") addFiles([...e.target.files]); e.target.value = ""; };
+$("#camInput").onchange = e => { if ((location.hash || "") !== "#newbid") addFiles([...e.target.files], true); e.target.value = ""; };
 const drop = $("#drop");
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+drop.addEventListener("drop", e => { if ((location.hash || "") === "#newbid") return; if (e.dataTransfer && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 window.addEventListener("dragover", e => e.preventDefault());
 window.addEventListener("drop", e => e.preventDefault());
 $("#addedList").addEventListener("click", e => {
@@ -591,9 +600,11 @@ renderPins(); renderAI(); renderWarn(); route();
   }
   function csvCell(v){
     let s = String(v == null ? "" : v);
-    // Plain numbers (including negatives and $ amounts) are not formulas; leave them readable.
-    const plainNumber = /^[\s\u00a0\ufeff]*-?\$?\d[\d,]*(\.\d+)?%?\s*$/.test(s);
-    if (!plainNumber && /^[\s\u00a0\ufeff]*[=+\-@]/.test(s)) s = "'" + s;
+    // Plain numbers (negatives, $ amounts, percents, "credit" amounts) are not formulas; leave them readable.
+    // Leading whitespace and invisible/format characters are skipped before looking for a formula start.
+    const LEAD = "[\\s\\u00a0\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff]*";
+    const plainNumber = new RegExp("^" + LEAD + "-?\\$?\\d[\\d,]*(\\.\\d+)?%?(\\s+credit)?" + LEAD + "$", "i").test(s);
+    if (!plainNumber && new RegExp("^" + LEAD + "[=+\\-@]").test(s)) s = "'" + s;
     if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -671,9 +682,13 @@ renderPins(); renderAI(); renderWarn(); route();
     if (u.length >= 4 && (at(0, [0x49,0x49,0x2A,0x00]) || at(0, [0x4D,0x4D,0x00,0x2A]))) return "image/tiff";
     if (u.length >= 12 && str(4, 4) === "ftyp" && /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(str(8, 4))) return "image/heic";
     if (u.length >= 6 && /^AC10\d\d$/.test(str(0, 6))) return "application/acad";
+    if (u.length >= 22 && str(0, 22) === "AutoCAD Binary DXF\r\n\x1a\x00") return "application/dxf";
     if (/\.dxf$/i.test(name || "")){
-      const t = str(0, u.length);
-      if (!/^\s*</.test(t) && /^[\s\d]*SECTION/.test(t)) return "application/dxf";
+      // ASCII DXF: must start like a DXF and must not carry HTML/script markup anywhere.
+      let t = "";
+      try { t = new TextDecoder("latin1").decode(buf); } catch(e){ t = ""; }
+      const markup = /<\s*script|<!doctype|<\s*html|<\s*svg|<\s*iframe|<\s*img\b|javascript\s*:|onerror\s*=|onload\s*=/i;
+      if (!/^\s*</.test(t) && /^[\s\d]*SECTION/.test(t) && !markup.test(t)) return "application/dxf";
     }
     return null;
   }
@@ -850,8 +865,9 @@ renderPins(); renderAI(); renderWarn(); route();
   function nextId(){
     return INVITES.reduce((m, i) => Math.max(m, Number(i.id) || 0), 0) + 1;
   }
+  const SAVE_FAIL = "Could not save — browser storage is blocked or full.";
   function persistPackages(){
-    lsSet(K.packages, INVITES.filter(i => i.imported));
+    return lsSet(K.packages, INVITES.filter(i => i.imported));
   }
   function pkgKey(i){
     const n = v => String(v == null ? "" : v).trim().toLowerCase().replace(/\s+/g, " ");
@@ -861,9 +877,11 @@ renderPins(); renderAI(); renderWarn(); route();
     inv.id = nextId();
     INVITES.push(inv);
     selected = inv.id;
-    persistPackages();
+    sampleJob = inv.id; // a newly added bid (import or template draft) becomes the open bid
+    const saved = persistPackages();
     updateCounts();
     renderInvites();
+    inv.saved = saved;
     return inv;
   }
   function updateCounts(){
@@ -885,6 +903,7 @@ renderPins(); renderAI(); renderWarn(); route();
         inv.fromPackage = true;
         if (raw.pkgId != null) inv.pkgId = cleanStr(raw.pkgId, 60);
       }
+      if (raw && raw.fromTemplate) inv.fromTemplate = true;
       INVITES.push(inv);
     });
     updateCounts();
@@ -908,12 +927,13 @@ renderPins(); renderAI(); renderWarn(); route();
           if (!inv){ toast("That JSON is not a bid package. A job name is required.", true); resolve(null); return; }
           const srcId = raw.id != null && raw.id !== "" ? cleanStr(raw.id, 60) : null;
           const key = pkgKey(inv);
-          const dup = INVITES.some(i => i.fromPackage && ((srcId != null && i.pkgId != null && String(i.pkgId) === String(srcId)) || pkgKey(i) === key));
+          const dup = INVITES.some(i => (i.fromPackage || i.fromTemplate) && ((srcId != null && i.pkgId != null && String(i.pkgId) === String(srcId)) || pkgKey(i) === key));
           if (dup){ toast("That package is already in your inbox.", true); resolve(null); return; }
           inv.fromPackage = true;
           if (srcId != null) inv.pkgId = srcId;
           const addedInv = addInvite(inv);
-          toast("Imported “" + addedInv.job + "” into the bid inbox." + PKG_NOTE);
+          if (addedInv.saved === false) toast("Imported “" + addedInv.job + "” for this session only. " + SAVE_FAIL, true);
+          else toast("Imported “" + addedInv.job + "” into the bid inbox." + PKG_NOTE);
           if ((location.hash || "") !== "#inbox") location.hash = "inbox";
           else route();
           resolve(addedInv);
@@ -976,10 +996,11 @@ renderPins(); renderAI(); renderWarn(); route();
   function setRole(next){
     role = next === "client" ? "client" : "staff";
     if (role === "client") clearVerdictFilter();
-    lsSet(K.role, role);
+    const roleSaved = lsSet(K.role, role);
     document.body.classList.toggle("role-client", role === "client");
     document.body.classList.toggle("role-staff", role !== "client");
     route();
+    if (!roleSaved) toast("View changed for this session only. " + SAVE_FAIL, true);
   }
 
   // BUG-1: a verdict filter (Chase / Maybe / Pass) must not stay active in Client mode.
@@ -1020,7 +1041,7 @@ renderPins(); renderAI(); renderWarn(); route();
     const t = list.find(x => String(x.id) === String(id));
     if (!t) return;
     if (!confirm("Delete the template “" + t.name + "” from this preview?")) return;
-    lsSet(K.templates, list.filter(x => String(x.id) !== String(id)));
+    if (!lsSet(K.templates, list.filter(x => String(x.id) !== String(id)))){ toast("Could not delete — browser storage is blocked or full.", true); return; }
     renderTemplatesView();
     toast("Template “" + t.name + "” deleted.");
   }
@@ -1030,8 +1051,10 @@ renderPins(); renderAI(); renderWarn(); route();
     const t = all.find(x => String(x.id) === String(id));
     if (!t) return;
     const inv = normalizeInvite({job: t.name + " draft", gc: "Sample GC", loc: "Sample location", size: "—", due: "Not set", v: "maybe", score: 50, why: "Draft created from the " + t.name + " template.", trade: t.name});
-    addInvite(inv);
-    toast("Draft bid created from " + t.name + ".");
+    inv.fromTemplate = true;
+    const draft = addInvite(inv);
+    if (draft.saved === false) toast("Draft bid created for this session only. " + SAVE_FAIL, true);
+    else toast("Draft bid created from " + t.name + ".");
     location.hash = "inbox";
   }
 
@@ -1088,6 +1111,18 @@ renderPins(); renderAI(); renderWarn(); route();
       $$(".score, .scorebig, .why").forEach(el => { el.setAttribute("aria-hidden", "true"); });
     }
     rememberBid();
+    syncUploadHeading();
+  }
+
+  // NOTE-R6: Plans & photos names the bid that is actually open.
+  function syncUploadHeading(){
+    if (hashName() !== "upload") return;
+    const id = currentBidId();
+    const inv = INVITES.find(x => String(x.id) === String(id));
+    if (!inv) return;
+    const crumb = $("#upCrumb"), sub = $("#upSub");
+    if (crumb) crumb.textContent = inv.job;
+    if (sub) sub.textContent = inv.job + " · " + inv.gc + (inv.due ? " · due " + inv.due : "");
   }
 
   const _show = show;
@@ -1177,13 +1212,14 @@ renderPins(); renderAI(); renderWarn(); route();
   document.addEventListener("submit", e => {
     if (e.target.id !== "tplForm") return;
     e.preventDefault();
-    const name = cleanStr($("#tplName").value, 80).trim();
+    const normName = v => String(v || "").trim().replace(/\s+/g, " ");
+    const name = normName(cleanStr($("#tplName").value, 80));
     if (!name){ toast("Enter a template name.", true); return; }
     const list = savedTemplates();
     const key = name.toLowerCase();
-    if (TRADES.concat(list).some(t => String(t.name || "").trim().toLowerCase() === key)){ toast("A template with that name already exists.", true); return; }
+    if (TRADES.concat(list).some(t => normName(t.name).toLowerCase() === key)){ toast("A template with that name already exists.", true); return; }
     list.push({id: "custom-" + Date.now(), name, blurb: cleanStr($("#tplNote").value, 140) || "Custom template", items: ["Custom checklist"]});
-    lsSet(K.templates, list);
+    if (!lsSet(K.templates, list)){ toast(SAVE_FAIL, true); return; }
     renderTemplatesView();
     toast("Template saved.");
   });
